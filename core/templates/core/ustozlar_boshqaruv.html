@@ -66,12 +66,10 @@
                             </td>
                             <td class="text-center">
                                 <div class="btn-group" role="group">
-                                    <a href="{% url 'ustoz_ozgartirish' ustoz.id %}" 
-                                       class="btn btn-sm btn-primary" 
-                                       data-bs-toggle="tooltip" 
-                                       title="Tahrirlash">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
+                                <!-- Tahrirlash tugmasi (to'g'ri URL bilan) -->
+                                <a href="{% url 'ustoz_ozgartirish' ustoz.id %}" class="btn btn-sm btn-warning" title="Tahrirlash">
+                                    <i class="fas fa-edit"></i>
+                                </a>
                                     <a href="{% url 'ustoz_ochirish' ustoz.id %}" 
                                        class="btn btn-sm btn-danger confirm-delete" 
                                        data-bs-toggle="tooltip" 

@@ -7,17 +7,28 @@ from django.views.decorators.http import require_POST
 from .telegram import send_telegram_message
 from django.contrib import messages
 from django.contrib.auth import logout
+from django import template
 
+register = template.Library()
 
 def home(request):
     fanlar = Fan.objects.all()
     return render(request, 'core/fanlar.html', {'fanlar': fanlar})
 
 
+
 @login_required
 def admin_dashboard(request):
-    return render(request, 'core/admin_dashboard.html')
-
+    fanlar_count = Fan.objects.count()
+    ustozlar_count = Ustoz.objects.count()
+    aloqalar_count = Aloqa.objects.count()
+    
+    context = {
+        'fanlar_count': fanlar_count,
+        'ustozlar_count': ustozlar_count,
+        'aloqalar_count': aloqalar_count,
+    }
+    return render(request, 'core/admin_dashboard.html', context)
 
 @login_required
 def fanlar_boshqaruv(request):
@@ -49,36 +60,53 @@ def fan_ozgartirish(request, fan_id):
     return render(request, 'core/fan_ozgartirish.html', {'fan': fan})
 
 
-@login_required
 def ustoz_qoshish(request):
-    fanlar = Fan.objects.all()
-
     if request.method == 'POST':
-        form = UstozForm(request.POST, request.FILES)
-        if form.is_valid():
-            ustoz = form.save()
-
-            # ✅ Telegramga habar yuborish:
-            message = f"""
-📚 Yangi ustoz qo‘shildi:
-👨‍🏫 Ism: {ustoz.ism}
-📘 Fan: {ustoz.fan.nomi}
-🎓 Daraja: {ustoz.daraja}
-🕒 Tajriba: {ustoz.tajriba_yil} yil
-            """
-            send_telegram_message(message)
-
-            messages.success(request, '✅ Muvaffaqiyatli qo‘shildi va Telegramga yuborildi.')
+        # Form ma'lumotlarini olish
+        ism = request.POST.get('ism')
+        fan_id = request.POST.get('fan')
+        tajriba_yil = request.POST.get('tajriba_yil')
+        daraja = request.POST.get('daraja')
+        tavsif = request.POST.get('tavsif')
+        rasm = request.FILES.get('rasm')
+        aktiv = request.POST.get('aktiv') == 'on'
+        
+        # RESUME MA'LUMOTLARI
+        resume_link = request.POST.get('resume_link')
+        resume_text = request.POST.get('resume_text')
+        
+        # Validatsiya
+        if not all([ism, fan_id, tajriba_yil, daraja, tavsif]):
+            messages.error(request, "Barcha maydonlarni to'ldiring!")
+            return redirect('ustoz_qoshish')
+        
+        try:
+            fan = Fan.objects.get(id=fan_id)
+            
+            # Yangi ustoz yaratish
+            ustoz = Ustoz(
+                ism=ism,
+                fan=fan,
+                tajriba_yil=int(tajriba_yil),
+                daraja=int(daraja),
+                tavsif=tavsif,
+                rasm=rasm,
+                aktiv=aktiv,
+                resume_link=resume_link,
+                resume_text=resume_text
+            )
+            
+            ustoz.save()
+            
+            messages.success(request, f"{ism} muvaffaqiyatli qo'shildi!")
             return redirect('ustozlar_boshqaruv')
-        else:
-            messages.error(request, '❌ Formada xatolik bor. Qayta urinib ko‘ring.')
-    else:
-        form = UstozForm()
+            
+        except Exception as e:
+            messages.error(request, f"Xatolik yuz berdi: {str(e)}")
+    
+    fanlar = Fan.objects.all()
+    return render(request, 'core/ustoz_qoshish.html', {'fanlar': fanlar})
 
-    return render(request, 'core/ustoz_qoshish.html', {
-        'form': form,
-        'fanlar': fanlar
-    })
 
 
 @login_required
@@ -97,19 +125,30 @@ def ustoz_ozgartirish(request, ustoz_id):
     fanlar = Fan.objects.all()
 
     if request.method == 'POST':
+        # Asosiy ma'lumotlar
         ustoz.ism = request.POST.get('ism')
         ustoz.tajriba_yil = request.POST.get('tajriba_yil')
         ustoz.daraja = request.POST.get('daraja')
         ustoz.tavsif = request.POST.get('tavsif')
+        
+        # RESUME MA'LUMOTLARI
+        ustoz.resume_link = request.POST.get('resume_link')
+        ustoz.resume_text = request.POST.get('resume_text')
+        
         fan_id = request.POST.get('fan')
         if fan_id:
             ustoz.fan = Fan.objects.get(id=fan_id)
         if request.FILES.get('rasm'):
             ustoz.rasm = request.FILES.get('rasm')
         ustoz.save()
+        
+        messages.success(request, f"{ustoz.ism} muvaffaqiyatli yangilandi!")
         return redirect('ustozlar_boshqaruv')
 
-    return render(request, 'core/ustoz_ozgartirish.html', {'ustoz': ustoz, 'fanlar': fanlar})
+    return render(request, 'core/ustoz_ozgartirish.html', {
+        'ustoz': ustoz, 
+        'fanlar': fanlar
+    })
 
 
 @login_required
@@ -212,3 +251,21 @@ def ustozlar_list(request):
 def fanlar_list(request):
     fanlar = Fan.objects.all()
     return render(request, 'core/fanlar.html', {'fanlar': fanlar})
+
+
+
+@register.filter(name='get_star_rating')
+def get_star_rating(value):
+    """
+    Raqamni yulduzchalar ko'rinishiga o'zgartiradi
+    Masalan: 3 -> ★★★☆☆
+    """
+    try:
+        value = int(value)
+        if value < 1 or value > 5:
+            return "❌"
+        
+        stars = "★" * value + "☆" * (5 - value)
+        return stars
+    except (ValueError, TypeError):
+        return "❌"

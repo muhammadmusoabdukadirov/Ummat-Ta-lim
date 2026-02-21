@@ -1,10 +1,23 @@
 {% extends 'core/base.html' %}
+{% load rating_filters %}
+{% load static %}
+
 {% block title %}Yangi Ustoz Qo'shish{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-10">
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
             <div class="card shadow-lg">
                 <div class="card-header bg-success text-white">
                     <h3 class="mb-0">
@@ -17,9 +30,11 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="ustozIsm" class="form-label fw-bold">Ism</label>
+                                    <label for="ustozIsm" class="form-label fw-bold">
+                                        <i class="fas fa-user me-1"></i> Ism <span class="text-danger">*</span>
+                                    </label>
                                     <input type="text" class="form-control" id="ustozIsm" 
-                                           name="ism" required>
+                                           name="ism" placeholder="Ustozning ismini kiriting" required>
                                     <div class="invalid-feedback">
                                         Iltimos, ustoz ismini kiriting
                                     </div>
@@ -28,11 +43,15 @@
                             
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="ustozFan" class="form-label fw-bold">Fan</label>
+                                    <label for="ustozFan" class="form-label fw-bold">
+                                        <i class="fas fa-book me-1"></i> Fan <span class="text-danger">*</span>
+                                    </label>
                                     <select class="form-select" id="ustozFan" name="fan" required>
-                                        <option value="" selected disabled>Tanlang...</option>
+                                        <option value="" selected disabled>Fan tanlang...</option>
                                         {% for fan in fanlar %}
                                             <option value="{{ fan.id }}">{{ fan.nomi }}</option>
+                                        {% empty %}
+                                            <option value="" disabled>Hozircha fan yo'q</option>
                                         {% endfor %}
                                     </select>
                                     <div class="invalid-feedback">
@@ -43,22 +62,28 @@
                             
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="ustozTajriba" class="form-label fw-bold">Tajriba (yil)</label>
+                                    <label for="ustozTajriba" class="form-label fw-bold">
+                                        <i class="fas fa-clock me-1"></i> Tajriba (yil) <span class="text-danger">*</span>
+                                    </label>
                                     <input type="number" class="form-control" id="ustozTajriba" 
-                                           name="tajriba_yil" min="0" max="50" required>
+                                           name="tajriba_yil" min="0" max="50" placeholder="0-50" required>
                                     <div class="invalid-feedback">
-                                        Iltimos, tajriba yilini kiriting
+                                        Iltimos, tajriba yilini kiriting (0-50)
                                     </div>
                                 </div>
                             </div>
                             
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="ustozDaraja" class="form-label fw-bold">Daraja (1-5)</label>
+                                    <label for="ustozDaraja" class="form-label fw-bold">
+                                        <i class="fas fa-star me-1"></i> Daraja <span class="text-danger">*</span>
+                                    </label>
                                     <select class="form-select" id="ustozDaraja" name="daraja" required>
-                                        <option value="" selected disabled>Tanlang...</option>
-                                        {% for i in "12345" %}
-                                            <option value="{{ i }}">{{ i }} - {{ i|get_star_rating }}</option>
+                                        <option value="" selected disabled>Darajani tanlang...</option>
+                                        {% for i in "12345"|make_list %}
+                                            <option value="{{ i }}">
+                                                {{ i }} - {{ i|get_star_rating }}
+                                            </option>
                                         {% endfor %}
                                     </select>
                                     <div class="invalid-feedback">
@@ -69,19 +94,71 @@
                             
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="ustozRasm" class="form-label fw-bold">Rasm</label>
-                                    <input type="file" class="form-control" id="ustozRasm" name="rasm">
-                                    <div class="form-text">
-                                        Ixtiyoriy (JPG/PNG, max 2MB)
+                                    <label for="ustozRasm" class="form-label fw-bold">
+                                        <i class="fas fa-image me-1"></i> Rasm
+                                    </label>
+                                    <input type="file" class="form-control" id="ustozRasm" 
+                                           name="rasm" accept="image/jpeg,image/png,image/gif">
+                                    <div class="form-text text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>Ixtiyoriy (JPG/PNG, max 2MB)
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- RESUME QISMI - MUHIM! -->
+                            <div class="col-12">
+                                <div class="card bg-light border-0 mb-3">
+                                    <div class="card-header bg-warning text-white">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-file-alt me-2"></i>Resume / Tajriba Hujjati
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="alert alert-info mb-3">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Ustoz tajribasini isbotlash uchun resume linki yoki matnini kiriting (ikkalasidan bittasi to'ldirilsa ham bo'ladi)
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="resume_link" class="form-label fw-bold">
+                                                        <i class="fas fa-link me-1"></i> Resume Link
+                                                    </label>
+                                                    <input type="url" class="form-control" id="resume_link" 
+                                                           name="resume_link" 
+                                                           placeholder="https://drive.google.com/... yoki https://docs.google.com/...">
+                                                    <div class="form-text text-muted">
+                                                        Google Drive, Dropbox yoki PDF linki (IXTIYORIY)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="resume_text" class="form-label fw-bold">
+                                                        <i class="fas fa-align-left me-1"></i> Resume Matn
+                                                    </label>
+                                                    <textarea class="form-control" id="resume_text" 
+                                                              name="resume_text" rows="3" 
+                                                              placeholder="Ustozning tajribasi, ish joylari, sertifikatlari, yutuqlari..."></textarea>
+                                                    <div class="form-text text-muted">
+                                                        Batafsil matn yozishingiz mumkin (IXTIYORIY)
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                             
                             <div class="col-12">
                                 <div class="mb-3">
-                                    <label for="ustozTavsif" class="form-label fw-bold">Tavsif</label>
+                                    <label for="ustozTavsif" class="form-label fw-bold">
+                                        <i class="fas fa-align-left me-1"></i> Tavsif <span class="text-danger">*</span>
+                                    </label>
                                     <textarea class="form-control" id="ustozTavsif" name="tavsif" 
-                                              rows="5" required></textarea>
+                                              rows="5" placeholder="Ustoz haqida qisqacha ma'lumot..." required></textarea>
                                     <div class="invalid-feedback">
                                         Iltimos, ustoz haqida tavsif yozing
                                     </div>
@@ -89,8 +166,20 @@
                             </div>
                             
                             <div class="col-12">
-                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                                    <a href="{% url 'ustozlar_boshqaruv' %}" class="btn btn-secondary me-md-2">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="ustozAktiv" name="aktiv" checked>
+                                        <label class="form-check-label" for="ustozAktiv">
+                                            <i class="fas fa-check-circle text-success me-1"></i> Faol ustoz (saytda ko'rinadi)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'ustozlar_boshqaruv' %}" class="btn btn-secondary">
                                         <i class="fas fa-times me-1"></i> Bekor qilish
                                     </a>
                                     <button type="submit" class="btn btn-success">
@@ -108,26 +197,130 @@
 
 <style>
     .card {
-        border-radius: 10px;
+        border-radius: 15px;
         overflow: hidden;
+        border: none;
+    }
+    
+    .card-header {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        padding: 1.5rem;
+        border: none;
+    }
+    
+    .card-header h3 {
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     
     .form-label {
-        font-weight: 500;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-label .text-danger {
+        font-size: 1.2rem;
+        line-height: 1;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        padding: 0.6rem 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
     }
     
     .image-preview-container {
         border: 2px dashed #dee2e6;
-        border-radius: 5px;
-        padding: 1rem;
+        border-radius: 10px;
+        padding: 1.5rem;
         text-align: center;
         margin-bottom: 1rem;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+    }
+    
+    .image-preview-container:hover {
+        border-color: #28a745;
+        background-color: #f0f9f0;
     }
     
     .image-preview {
         max-height: 200px;
         max-width: 100%;
         display: none;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .preview-text {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+    
+    .btn {
+        padding: 0.6rem 1.8rem;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        border: none;
+    }
+    
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        border: none;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+    
+    select option {
+        padding: 10px;
+        font-size: 1rem;
+    }
+    
+    select option i {
+        color: #ffc107;
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .alert-error {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .bg-warning {
+        background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
     }
 </style>
 
@@ -135,37 +328,95 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Form validation
     const form = document.querySelector('.needs-validation');
+    
     form.addEventListener('submit', function(event) {
         if (!form.checkValidity()) {
             event.preventDefault();
             event.stopPropagation();
+            
+            // Birinchi xato inputga scroll qilish
+            const firstInvalid = form.querySelector(':invalid');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         }
         form.classList.add('was-validated');
     }, false);
     
+    // Real-time validation
+    const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+        
+        input.addEventListener('blur', function() {
+            if (this.value) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                if (this.hasAttribute('required')) {
+                    this.classList.add('is-invalid');
+                }
+            }
+        });
+    });
+    
     // Image preview
     const imageInput = document.getElementById('ustozRasm');
     if (imageInput) {
+        // Preview container yaratish
         const previewContainer = document.createElement('div');
         previewContainer.className = 'image-preview-container';
+        
         const previewImage = document.createElement('img');
-        previewImage.className = 'image-preview img-thumbnail mb-2';
+        previewImage.className = 'image-preview img-fluid';
+        previewImage.alt = 'Rasm ko\'rinishi';
+        
         const previewText = document.createElement('div');
-        previewText.className = 'text-muted';
-        previewText.textContent = 'Rasm ko\'rinishi';
+        previewText.className = 'preview-text';
+        previewText.innerHTML = '<i class="fas fa-cloud-upload-alt me-2"></i>Rasm tanlanmagan';
+        
+        const previewInfo = document.createElement('div');
+        previewInfo.className = 'preview-info mt-2';
         
         previewContainer.appendChild(previewImage);
         previewContainer.appendChild(previewText);
+        previewContainer.appendChild(previewInfo);
+        
+        // Preview ni input dan keyin qo'shish
         imageInput.parentNode.insertBefore(previewContainer, imageInput.nextSibling);
         
         imageInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
+            
             if (file) {
-                if (file.size > 2 * 1024 * 1024) {
-                    alert('Rasm hajmi 2MB dan katta bo\'lmasligi kerak');
+                // Fayl hajmini tekshirish (2MB)
+                const maxSize = 2 * 1024 * 1024; // 2MB in bytes
+                if (file.size > maxSize) {
+                    alert('❌ Rasm hajmi 2MB dan katta bo\'lmasligi kerak!');
                     this.value = '';
                     previewImage.style.display = 'none';
-                    previewText.textContent = 'Rasm ko\'rinishi';
+                    previewText.innerHTML = '<i class="fas fa-exclamation-circle text-danger me-2"></i>Fayl hajmi juda katta (max 2MB)';
+                    previewInfo.innerHTML = '';
+                    return;
+                }
+                
+                // Fayl turini tekshirish
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/jpg'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('❌ Faqat JPG, PNG va GIF formatlari qabul qilinadi!');
+                    this.value = '';
+                    previewImage.style.display = 'none';
+                    previewText.innerHTML = '<i class="fas fa-exclamation-circle text-danger me-2"></i>Noto\'g\'ri fayl turi';
+                    previewInfo.innerHTML = '';
                     return;
                 }
                 
@@ -173,18 +424,41 @@ document.addEventListener('DOMContentLoaded', function() {
                 reader.onload = function(event) {
                     previewImage.src = event.target.result;
                     previewImage.style.display = 'block';
-                    previewText.textContent = file.name;
+                    previewText.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i>' + file.name;
+                    
+                    // Rasm o'lchamlarini ko'rsatish
+                    const img = new Image();
+                    img.onload = function() {
+                        previewInfo.innerHTML = `<small class="text-muted">${this.width} x ${this.height} px | ${(file.size / 1024).toFixed(1)} KB</small>`;
+                    };
+                    img.src = event.target.result;
                 };
                 reader.readAsDataURL(file);
             } else {
                 previewImage.style.display = 'none';
-                previewText.textContent = 'Rasm ko\'rinishi';
+                previewText.innerHTML = '<i class="fas fa-cloud-upload-alt me-2"></i>Rasm tanlanmagan';
+                previewInfo.innerHTML = '';
             }
         });
     }
     
     // Auto-focus on first input
     document.getElementById('ustozIsm').focus();
+    
+    // Tajriba yilini cheklash
+    const tajribaInput = document.getElementById('ustozTajriba');
+    if (tajribaInput) {
+        tajribaInput.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            if (value > 50) {
+                this.value = 50;
+                alert('Tajriba yili 50 dan oshmasligi kerak!');
+            }
+            if (value < 0) {
+                this.value = 0;
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

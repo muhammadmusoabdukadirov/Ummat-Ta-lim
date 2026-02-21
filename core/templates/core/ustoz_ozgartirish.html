@@ -1,85 +1,168 @@
 {% extends 'core/base.html' %}
-{% load custom_filters %}
-{{ i|get_star_rating }}
+{% load rating_filters %}  {# custom_filters emas, rating_filters #}
+{% load static %}
+
 {% block title %}Ustozni Tahrirlash{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-lg-10">
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
             <div class="card shadow-lg">
                 <div class="card-header bg-primary text-white">
                     <h3 class="mb-0">
-                        <i class="fas fa-user-edit me-2"></i>Ustozni Tahrirlash
+                        <i class="fas fa-user-edit me-2"></i>Ustozni Tahrirlash: {{ ustoz.ism }}
                     </h3>
                 </div>
                 <div class="card-body">
                     <form method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                         {% csrf_token %}
                         <div class="row g-3">
+                            <!-- Ism -->
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="ustozIsm" class="form-label fw-bold">Ism</label>
+                                    <label for="ustozIsm" class="form-label fw-bold">
+                                        <i class="fas fa-user me-1"></i> Ism <span class="text-danger">*</span>
+                                    </label>
                                     <input type="text" class="form-control" id="ustozIsm" 
-                                           name="ism" value="{{ ustoz.ism }}" required>
+                                           name="ism" value="{{ ustoz.ism }}" placeholder="Ustoz ismi" required>
                                     <div class="invalid-feedback">
                                         Iltimos, ustoz ismini kiriting
                                     </div>
                                 </div>
                             </div>
                             
+                            <!-- Fan -->
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="ustozFan" class="form-label fw-bold">Fan</label>
+                                    <label for="ustozFan" class="form-label fw-bold">
+                                        <i class="fas fa-book me-1"></i> Fan <span class="text-danger">*</span>
+                                    </label>
                                     <select class="form-select" id="ustozFan" name="fan" required>
+                                        <option value="" disabled>Fan tanlang...</option>
                                         {% for fan in fanlar %}
                                             <option value="{{ fan.id }}" {% if fan.id == ustoz.fan.id %}selected{% endif %}>
                                                 {{ fan.nomi }}
                                             </option>
                                         {% endfor %}
                                     </select>
+                                    <div class="invalid-feedback">
+                                        Iltimos, fanni tanlang
+                                    </div>
                                 </div>
                             </div>
                             
+                            <!-- Tajriba -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="ustozTajriba" class="form-label fw-bold">Tajriba (yil)</label>
+                                    <label for="ustozTajriba" class="form-label fw-bold">
+                                        <i class="fas fa-clock me-1"></i> Tajriba (yil) <span class="text-danger">*</span>
+                                    </label>
                                     <input type="number" class="form-control" id="ustozTajriba" 
-                                           name="tajriba_yil" value="{{ ustoz.tajriba_yil }}" min="0" max="50" required>
+                                           name="tajriba_yil" value="{{ ustoz.tajriba_yil }}" 
+                                           min="0" max="50" placeholder="0-50" required>
+                                    <div class="invalid-feedback">
+                                        Iltimos, tajriba yilini kiriting (0-50)
+                                    </div>
                                 </div>
                             </div>
                             
+                            <!-- Daraja -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="ustozDaraja" class="form-label fw-bold">Daraja (1-5)</label>
+                                    <label for="ustozDaraja" class="form-label fw-bold">
+                                        <i class="fas fa-star me-1"></i> Daraja <span class="text-danger">*</span>
+                                    </label>
                                     <select class="form-select" id="ustozDaraja" name="daraja" required>
-                                        {% for i in "12345" %}
-                                            <option value="{{ i }}" {% if i == ustoz.daraja|stringformat:"i" %}selected{% endif %}>
+                                        <option value="" disabled>Darajani tanlang...</option>
+                                        {% for i in "12345"|make_list %}
+                                            <option value="{{ i }}" {% if i|add:"0" == ustoz.daraja %}selected{% endif %}>
                                                 {{ i }} - {{ i|get_star_rating }}
                                             </option>
                                         {% endfor %}
                                     </select>
+                                    <div class="invalid-feedback">
+                                        Iltimos, darajani tanlang
+                                    </div>
                                 </div>
                             </div>
                             
+                            <!-- Aktivlik -->
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="ustozRasm" class="form-label fw-bold">Rasm</label>
-                                    <input type="file" class="form-control" id="ustozRasm" name="rasm">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-toggle-on me-1"></i> Holati
+                                    </label>
+                                    <div class="form-check form-switch mt-2">
+                                        <input class="form-check-input" type="checkbox" id="ustozAktiv" 
+                                               name="aktiv" {% if ustoz.aktiv %}checked{% endif %}>
+                                        <label class="form-check-label" for="ustozAktiv">
+                                            {% if ustoz.aktiv %}
+                                                <span class="badge bg-success">Faol</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Faol emas</span>
+                                            {% endif %}
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                             
+                            <!-- Rasm -->
                             <div class="col-12">
                                 <div class="mb-3">
-                                    <label for="ustozTavsif" class="form-label fw-bold">Tavsif</label>
-                                    <textarea class="form-control" id="ustozTavsif" name="tavsif" 
-                                              rows="5">{{ ustoz.tavsif }}</textarea>
+                                    <label for="ustozRasm" class="form-label fw-bold">
+                                        <i class="fas fa-image me-1"></i> Rasm
+                                    </label>
+                                    
+                                    {% if ustoz.rasm %}
+                                    <div class="current-image mb-3 p-3 bg-light rounded">
+                                        <p class="text-muted mb-2">
+                                            <i class="fas fa-image me-1"></i>Joriy rasm:
+                                        </p>
+                                        <img src="{{ ustoz.rasm.url }}" alt="{{ ustoz.ism }}" 
+                                             class="img-thumbnail" style="max-height: 150px;">
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <input type="file" class="form-control" id="ustozRasm" 
+                                           name="rasm" accept="image/jpeg,image/png,image/gif">
+                                    <div class="form-text text-muted">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        Yangi rasm tanlamasangiz, eski rasm saqlanadi. (JPG/PNG, max 2MB)
+                                    </div>
                                 </div>
                             </div>
                             
+                            <!-- Tavsif -->
                             <div class="col-12">
-                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                                    <a href="{% url 'ustozlar_boshqaruv' %}" class="btn btn-secondary me-md-2">
+                                <div class="mb-3">
+                                    <label for="ustozTavsif" class="form-label fw-bold">
+                                        <i class="fas fa-align-left me-1"></i> Tavsif <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea class="form-control" id="ustozTavsif" name="tavsif" 
+                                              rows="5" placeholder="Ustoz haqida batafsil ma'lumot..." 
+                                              required>{{ ustoz.tavsif }}</textarea>
+                                    <div class="invalid-feedback">
+                                        Iltimos, ustoz haqida tavsif yozing
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Tugmalar -->
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'ustozlar_boshqaruv' %}" class="btn btn-secondary">
                                         <i class="fas fa-times me-1"></i> Bekor qilish
                                     </a>
                                     <button type="submit" class="btn btn-primary">
@@ -96,18 +179,92 @@
 </div>
 
 <style>
-    .form-label {
-        font-weight: 500;
-    }
-    
     .card {
-        border-radius: 10px;
+        border-radius: 15px;
         overflow: hidden;
+        border: none;
     }
     
-    .star-rating-preview {
-        color: #f6c23e;
-        font-size: 1.5rem;
+    .card-header {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        padding: 1.5rem;
+        border: none;
+    }
+    
+    .card-header h3 {
+        font-weight: 600;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        padding: 0.6rem 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    }
+    
+    .current-image {
+        border: 1px solid #dee2e6;
+    }
+    
+    .current-image img {
+        border-radius: 8px;
+    }
+    
+    .btn {
+        padding: 0.6rem 1.8rem;
+        font-weight: 500;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(78, 115, 223, 0.3);
+    }
+    
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        border: none;
+    }
+    
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+    
+    .form-check-input:checked {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+    
+    .badge {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .alert {
+        border-radius: 10px;
+        border: none;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
     }
 </style>
 
@@ -115,51 +272,95 @@
 document.addEventListener('DOMContentLoaded', function() {
     // Form validation
     const form = document.querySelector('.needs-validation');
+    
     form.addEventListener('submit', function(event) {
         if (!form.checkValidity()) {
             event.preventDefault();
             event.stopPropagation();
+            
+            const firstInvalid = form.querySelector(':invalid');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
         }
         form.classList.add('was-validated');
     }, false);
     
-    // Preview star rating
-    const darajaSelect = document.getElementById('ustozDaraja');
-    if (darajaSelect) {
-        const ratingPreview = document.createElement('div');
-        ratingPreview.className = 'star-rating-preview mt-2 text-center';
-        darajaSelect.parentNode.appendChild(ratingPreview);
-        
-        function updateRatingPreview() {
-            const rating = darajaSelect.value;
-            ratingPreview.innerHTML = '&nbsp;'.repeat(5).split('').map((_, i) => 
-                `<i class="fas fa-star${i >= rating ? ' text-muted' : ''}"></i>`
-            ).join('');
-        }
-        
-        darajaSelect.addEventListener('change', updateRatingPreview);
-        updateRatingPreview();
+    // Real-time validation
+    const inputs = form.querySelectorAll('input[required], select[required], textarea[required]');
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.value) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+    });
+    
+    // Aktivlik switch o'zgarishida badge ni yangilash
+    const aktivSwitch = document.getElementById('ustozAktiv');
+    const statusBadge = document.querySelector('.form-check-label .badge');
+    
+    if (aktivSwitch && statusBadge) {
+        aktivSwitch.addEventListener('change', function() {
+            if (this.checked) {
+                statusBadge.className = 'badge bg-success';
+                statusBadge.textContent = 'Faol';
+            } else {
+                statusBadge.className = 'badge bg-danger';
+                statusBadge.textContent = 'Faol emas';
+            }
+        });
     }
     
-    // Image preview
+    // Rasm preview
     const imageInput = document.getElementById('ustozRasm');
     if (imageInput) {
-        const imagePreview = document.createElement('div');
-        imagePreview.className = 'image-preview mt-3 text-center';
-        imageInput.parentNode.appendChild(imagePreview);
+        const previewContainer = document.createElement('div');
+        previewContainer.className = 'mt-3 p-3 bg-light rounded';
+        previewContainer.style.display = 'none';
+        
+        const previewTitle = document.createElement('p');
+        previewTitle.className = 'text-muted mb-2';
+        previewTitle.innerHTML = '<i class="fas fa-eye me-1"></i>Yangi rasm:';
+        
+        const previewImage = document.createElement('img');
+        previewImage.className = 'img-thumbnail';
+        previewImage.style.maxHeight = '150px';
+        
+        previewContainer.appendChild(previewTitle);
+        previewContainer.appendChild(previewImage);
+        imageInput.parentNode.appendChild(previewContainer);
         
         imageInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
+            
             if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('❌ Rasm hajmi 2MB dan katta bo\'lmasligi kerak!');
+                    this.value = '';
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+                
+                if (!file.type.startsWith('image/')) {
+                    alert('❌ Faqat rasm fayllari yuklash mumkin!');
+                    this.value = '';
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+                
                 const reader = new FileReader();
                 reader.onload = function(event) {
-                    imagePreview.innerHTML = `
-                        <img src="${event.target.result}" class="img-thumbnail" 
-                             style="max-height: 200px; max-width: 100%;">
-                        <p class="text-muted mt-2">${file.name}</p>
-                    `;
+                    previewImage.src = event.target.result;
+                    previewContainer.style.display = 'block';
                 };
                 reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
             }
         });
     }

@@ -1,4 +1,7 @@
 {% extends 'core/base.html' %}
+{% load rating_filters %}
+{% load static %}
+
 {% block title %}{{ fan.nomi }} ustozlari{% endblock %}
 
 {% block content %}
@@ -10,10 +13,9 @@
             </h1>
             <p class="lead text-muted">O'zingizga yoqadigan ustozni tanlang</p>
         </div>
-            <a href="{% url 'all_fans' %}" class="btn btn-outline-primary">
-                <i class="fas fa-arrow-left me-1"></i> Barcha fanlar
-            </a>
-
+        <a href="{% url 'all_fans' %}" class="btn btn-outline-primary">
+            <i class="fas fa-arrow-left me-1"></i> Barcha Fanlarga qaytish
+        </a>
     </div>
 
     {% if messages %}
@@ -33,11 +35,10 @@
             <div class="card teacher-card shadow-lg h-100">
                 <div class="row g-0">
                     <div class="col-md-4">
-                    <img src="{% if ustoz.rasm %}{{ ustoz.rasm.url }}{% else %}https://via.placeholder.com/300{% endif %}" 
-                        class="img-fluid rounded-start h-100" 
-                        alt="{{ ustoz.ism }}"
-                        style="object-fit: cover;">
-
+                        <img src="{% if ustoz.rasm %}{{ ustoz.rasm.url }}{% else %}https://via.placeholder.com/300{% endif %}" 
+                             class="img-fluid rounded-start h-100" 
+                             alt="{{ ustoz.ism }}"
+                             style="object-fit: cover;">
                     </div>
                     <div class="col-md-8">
                         <div class="card-body">
@@ -47,7 +48,7 @@
                                     <h5 class="text-primary">{{ ustoz.fan.nomi }}</h5>
                                 </div>
                                 <div class="star-rating" data-rating="{{ ustoz.daraja }}">
-                                    {% for i in "12345" %}
+                                    {% for i in "12345"|make_list %}
                                         <i class="fas fa-star{% if forloop.counter > ustoz.daraja %} text-muted{% endif %}"></i>
                                     {% endfor %}
                                 </div>
@@ -58,11 +59,8 @@
                                     <span class="badge bg-primary">
                                         <i class="fas fa-clock me-1"></i> {{ ustoz.tajriba_yil }} yil tajriba
                                     </span>
-                                    <span class="badge bg-success">
-                                        <i class="fas fa-users me-1"></i> {{ ustoz.students_count }} o'quvchi
-                                    </span>
                                     <span class="badge bg-warning text-dark">
-                                        <i class="fas fa-star me-1"></i> {{ ustoz.rating }}/5 reyting
+                                        <i class="fas fa-star me-1"></i> {{ ustoz.daraja }}/5 reyting
                                     </span>
                                 </div>
                             </div>
@@ -79,24 +77,35 @@
                     </div>
                 </div>
                 
-                <!-- Collapsible Details -->
+                <!-- Batafsil qismi - RESUME QO'SHILDI -->
                 <div class="collapse" id="teacher-{{ ustoz.id }}">
-                    <div class="card-footer bg-light">
+                    <div class="card-footer bg-light p-4">
                         <div class="row">
-                            <div class="col-md-6">
-                                <h6 class="fw-bold">Qo'shimcha ma'lumot:</h6>
-                                <ul class="list-unstyled">
-                                    <li><i class="fas fa-calendar-alt me-2 text-primary"></i> Yosh: {{ ustoz.age }} yosh</li>
-                                    <li><i class="fas fa-university me-2 text-primary"></i> Ma'lumot: {{ ustoz.education }}</li>
-                                    <li><i class="fas fa-globe me-2 text-primary"></i> Tillar: {{ ustoz.languages }}</li>
-                                </ul>
-                            </div>
-                            <div class="col-md-6">
-                                <h6 class="fw-bold">O'quvchilar fikrlari:</h6>
-                                <div class="testimonial">
-                                    <p class="fst-italic">"{{ ustoz.testimonial }}"</p>
-                                    <p class="text-end text-muted">- {{ ustoz.testimonial_author }}</p>
+                            <div class="col-12">
+                                <h6 class="fw-bold text-primary mb-3">
+                                    <i class="fas fa-file-alt me-2"></i>Resume / Tajriba
+                                </h6>
+                                
+                                {% if ustoz.resume_link %}
+                                <div class="mb-3">
+                                    <a href="{{ ustoz.resume_link }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-external-link-alt me-1"></i> Resumeni ko'rish
+                                    </a>
+                                    <small class="text-muted d-block mt-1">{{ ustoz.resume_link|truncatechars:50 }}</small>
                                 </div>
+                                {% endif %}
+                                
+                                {% if ustoz.resume_text %}
+                                <div class="resume-text p-3 bg-white rounded border">
+                                    <p class="mb-0">{{ ustoz.resume_text|linebreaks }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                {% if not ustoz.resume_link and not ustoz.resume_text %}
+                                <p class="text-muted fst-italic">
+                                    <i class="fas fa-info-circle me-1"></i>Resume kiritilmagan
+                                </p>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -203,13 +212,14 @@
     
     .teacher-meta .badge {
         font-weight: 500;
+        padding: 0.5rem 1rem;
     }
     
-    .testimonial {
-        background-color: rgba(78, 115, 223, 0.05);
-        border-left: 3px solid var(--primary);
-        padding: 0.5rem 1rem;
-        border-radius: 0 0.25rem 0.25rem 0;
+    .resume-text {
+        max-height: 200px;
+        overflow-y: auto;
+        font-size: 0.95rem;
+        line-height: 1.6;
     }
     
     .alert-container {
@@ -218,6 +228,18 @@
         right: 20px;
         z-index: 1000;
         width: 350px;
+    }
+    
+    .text-gradient-primary {
+        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .card-footer {
+        background-color: #f8f9fc;
+        border-top: 1px solid rgba(0,0,0,0.05);
     }
     
     @media (max-width: 768px) {
@@ -232,6 +254,9 @@
     }
 </style>
 
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Form validation
@@ -242,7 +267,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 event.preventDefault();
                 event.stopPropagation();
             }
-            
             form.classList.add('was-validated');
         }, false);
     });
@@ -268,6 +292,16 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('contactForm').scrollIntoView({ behavior: 'smooth' });
         }, 300);
     }
+    
+    // Add animation to cards
+    const cards = document.querySelectorAll('.teacher-card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('animate__animated', 'animate__fadeInUp');
+    });
 });
 </script>
+
+<!-- Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 {% endblock %}
