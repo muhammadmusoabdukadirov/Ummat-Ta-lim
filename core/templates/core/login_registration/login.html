@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="container py-5">
+    <h2>Kirish</h2>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Kirish</button>
+    </form>
+    <p>Ro‘yxatdan o‘tmaganmisiz? <a href="{% url 'register' %}">Registratsiya</a></p>
+    <a href="{% url 'password_reset' %}">
+        Parolni unutdingizmi?
+    </a>
+</div>
+{% endblock %}

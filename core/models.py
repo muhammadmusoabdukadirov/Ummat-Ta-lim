@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class Fan(models.Model):
     nomi = models.CharField(max_length=100)

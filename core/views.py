@@ -6,8 +6,12 @@ from datetime import date, timedelta
 from django.views.decorators.http import require_POST
 from .telegram import send_telegram_message
 from django.contrib import messages
-from django.contrib.auth import logout
+from django.contrib.auth import logout, login, authenticate
 from django import template
+from .forms import RegisterForm, LoginForm
+from django.contrib.admin.views.decorators import staff_member_required
+
+
 
 register = template.Library()
 
@@ -16,8 +20,7 @@ def home(request):
     return render(request, 'core/fanlar.html', {'fanlar': fanlar})
 
 
-
-@login_required
+@staff_member_required
 def admin_dashboard(request):
     fanlar_count = Fan.objects.count()
     ustozlar_count = Ustoz.objects.count()
@@ -269,3 +272,41 @@ def get_star_rating(value):
         return stars
     except (ValueError, TypeError):
         return "❌"
+    
+    
+# Registratsiya
+def register_view(request):
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+
+            return redirect('home')
+    else:
+        form = RegisterForm()
+
+    return render(request, 'core/login_registration/registration.html', {'form': form})
+
+# @login_required
+# def home(request):
+#     return render(request, 'core/fanlar.html')
+
+# Login
+def login_view(request):
+    if request.method == 'POST':
+        form = LoginForm(data=request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            return redirect('home')
+    else:
+        form = LoginForm()
+    return render(request, 'core/login_registration/login.html', {'form': form})
+
+# Logout
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
