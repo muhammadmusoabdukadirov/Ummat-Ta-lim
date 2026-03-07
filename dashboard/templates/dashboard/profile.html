@@ -139,58 +139,40 @@ body {
 }
 .fade-in { animation: fadeInUp 0.6s ease forwards; }
 
-/* Tugma stili - o'ng tomonga surilgan */
-.profile-more-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 30px;
-    font-size: 16px;
-    font-weight: 600;
-    color: white;
+.profile-more-link{
+    display:inline-block;
+    margin-top:10px;
+    font-size:14px;
+    color:#007bff;
+    text-decoration:none;
+    border-bottom:1px dashed #007bff;
+    transition:0.3s;
+}
+
+.profile-more-link:hover{
+    color:#0056b3;
+    border-bottom:1px solid #0056b3;
+}
+
+
+.profile-more-link{
+    display:inline-block;
+    margin-top:15px;
+    padding:10px 22px;
+    font-size:14px;
+    font-weight:600;
+    color:white;
     background: linear-gradient(135deg, #18bc9c, #16a085);
-    border: none;
-    border-radius: 50px;
-    text-decoration: none;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-    transition: all 0.3s ease;
-    cursor: pointer;
-    margin-left: auto; /* O'ng tomonga surish */
-    margin-right: 20px;
-    gap: 8px;
+    border-radius:30px;
+    text-decoration:none;
+    box-shadow:0 4px 12px rgba(0,0,0,0.2);
+    transition:all 0.3s ease;
 }
 
-.profile-more-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+.profile-more-link:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.25);
     background: linear-gradient(135deg, #f39c12, #e67e22);
-}
-
-.profile-more-btn i {
-    font-size: 18px;
-}
-
-/* Tugma uchun flex container */
-.header-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    padding: 10px 0;
-}
-
-/* Vaqt uchun stil */
-.profile-time {
-    font-size: 14px;
-    color: rgba(255,255,255,0.8);
-    margin-top: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-
-.profile-time i {
-    font-size: 12px;
 }
 </style>
 {% endblock %}
@@ -202,177 +184,108 @@ body {
     {% else %}
         <div class="avatar-placeholder" id="avatarPreview">{{ profile.user.username|first|upper }}</div>
     {% endif %}
-    
     <h2>{{ profile.user.get_full_name|default:profile.user.username }}</h2>
     <p><i class="fas fa-envelope me-2"></i>{{ profile.user.email }}</p>
-    
-    <!-- Vaqt ma'lumoti -->
-    <div class="profile-time">
-        <i class="fas fa-clock"></i>
-        Profil yaratilgan: {{ profile.user.date_joined|date:"d.m.Y H:i" }}
-    </div>
-    
-    <!-- Tugma - o'ng tomonda -->
-    <div class="header-actions">
-        <button class="profile-more-btn" onclick="openExtraWindow()">
-            <i class="fas fa-comments"></i>
-            <i class="fas fa-book"></i>
-            Chat va Fanlar
-        </button>
-    </div>
+
+    <!-- To'liq ma'lumot link -->
+    <a href="{% url 'malumot' %}" class="profile-more-link">
+        <i class="fas fa-user-circle me-1"></i> To'liq ma'lumot
+    </a>
 </div>
 
 <div class="container mt-5">
     <div class="row g-4">
-        <!-- Asosiy forma -->
-        <div class="col-lg-8">
-            <div class="card p-4 fade-in">
-                <h4 class="mb-4">Profil ma'lumotlari</h4>
-                <form method="POST" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Rasm</label>
-                        <input type="file" name="avatar" class="form-control" id="avatarInput" accept="image/*">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Ism</label>
-                        <input type="text" name="first_name" class="form-control" value="{{ profile.user.first_name }}">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Familiya</label>
-                        <input type="text" name="last_name" class="form-control" value="{{ profile.user.last_name }}">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="form-label">Bio</label>
-                        <textarea name="bio" class="form-control" rows="3" maxlength="500">{{ profile.bio }}</textarea>
-                        <span class="char-counter"><i class="far fa-keyboard me-1"></i>500 ta belgi qoldi</span>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Telegram</label>
-                            <input type="text" name="telegram" class="form-control" value="{{ profile.telegram }}">
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Website</label>
-                            <input type="url" name="website" class="form-control" value="{{ profile.website }}">
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex gap-2 mt-4">
-                        <button type="submit" name="save_profile" class="btn-save">
-                            <i class="fas fa-save me-2"></i>Saqlash
-                        </button>
-                        <a href="{% url 'profile' %}" class="btn-cancel">
-                            <i class="fas fa-times me-2"></i>Bekor qilish
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
+        <!-- Main Info Form -->
+
 
         <!-- Sidebar -->
         <div class="col-lg-4">
             <div class="card p-3 fade-in">
-                <h5 class="mb-3">Qo'shimcha ma'lumot</h5>
-                {% if profile.telegram %}
-                <div class="info-item">
-                    <span><i class="fab fa-telegram-plane me-2" style="color:#0088cc"></i>Telegram</span>
-                    <span class="info-value">{{ profile.telegram }}</span>
-                </div>
-                {% endif %}
-                
-                {% if profile.website %}
-                <div class="info-item">
-                    <span><i class="fas fa-globe me-2" style="color:#2c3e50"></i>Website</span>
-                    <span class="info-value">{{ profile.website }}</span>
-                </div>
-                {% endif %}
-                
-                <div class="info-item">
-                    <span><i class="fas fa-calendar-check me-2" style="color:#18bc9c"></i>Ro'yxatdan o'tgan</span>
-                    <span class="info-value">{{ profile.user.date_joined|date:"d.m.Y" }}</span>
-                </div>
-                
-                <div class="info-item">
-                    <span><i class="fas fa-clock me-2" style="color:#f39c12"></i>So'nggi kirish</span>
-                    <span class="info-value">{{ profile.user.last_login|date:"H:i d.m.Y" }}</span>
-                </div>
+                <h5>Profil paydo bolgan vaqt, Minut sekunniham qoshaylik</h5>
+                {% if profile.telegram %}<div class="info-item"><i class="fab fa-telegram-plane me-1" style="color:#0088cc"></i>{{ profile.telegram }}</div>{% endif %}
+                {% if profile.website %}<div class="info-item"><i class="fas fa-globe me-1" style="color:#2c3e50"></i>{{ profile.website }}</div>{% endif %}
+                <div class="info-item"><i class="fas fa-calendar-check me-1" style="color:#18bc9c"></i>Qo'shilgan: {{ profile.user.date_joined|date:"d.m.Y" }}</div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- JavaScript -->
-<script>
-function openExtraWindow() {
-    // Yangi oyna ochish
-    const width = 800;
-    const height = 600;
-    const left = (screen.width - width) / 2;
-    const top = (screen.height - height) / 2;
-    
-    const windowFeatures = `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes,status=yes`;
-    
-    // Yangi oynada chat va fanlar bo'limini ochish
-    window.open(
-        "{% url 'extra_window' %}", 
-        "ChatFanlar", 
-        windowFeatures
-    );
-}
+<div class="container mt-5">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-6">
+            <!-- Fanlar bo'limi -->
+            <div class="card p-4 fade-in">
+                <h4 class="mb-3 text-center">Fanlar</h4>
+                {% if fanlar %}
+                    <ul class="list-group list-group-flush">
+                        {% for fan in fanlar %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ fan.name }}
+                            <span class="badge bg-primary rounded-pill">{{ fan.level }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-center text-muted">Siz hali hech qanday fan tanlamagansiz</p>
+                {% endif %}
+            </div>
 
+            <!-- Chat bo'limi -->
+            <div class="card p-4 mt-4 fade-in">
+                <h4 class="mb-3 text-center">Chat</h4>
+                <div class="chat-box" style="height:300px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:10px; background:#f9f9f9;">
+                    {% if chat_messages %}
+                        {% for msg in chat_messages %}
+                        <div class="mb-2">
+                            <strong>{{ msg.user.username }}:</strong> {{ msg.text }}
+                            <small class="text-muted d-block">{{ msg.created_at|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-center text-muted mt-3">Chatda hali xabar yo‘q</p>
+                    {% endif %}
+                </div>
+                <form method="POST" class="mt-3">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" name="chat_text" class="form-control" placeholder="Xabar yozing..." required>
+                        <button class="btn btn-primary" type="submit">Yuborish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
 document.addEventListener('DOMContentLoaded', () => {
     // Avatar preview
     const avatarInput = document.getElementById('avatarInput');
     const avatarPreview = document.getElementById('avatarPreview');
 
-    if(avatarInput) {
-        avatarInput.addEventListener('change', function(e){
-            const file = e.target.files[0];
-            if(!file) return;
-            if(!file.type.startsWith('image/')) { 
-                alert('Faqat rasm fayllari qabul qilinadi!'); 
-                return; 
-            }
-            if(file.size > 5*1024*1024) { 
-                alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!'); 
-                return; 
-            }
-            
-            const reader = new FileReader();
-            reader.onload = function(ev){
-                if(avatarPreview.tagName === 'IMG') {
-                    avatarPreview.src = ev.target.result;
-                } else {
-                    // Placeholder ni rasmga almashtirish
-                    const img = document.createElement('img');
-                    img.src = ev.target.result;
-                    img.className = 'profile-avatar';
-                    avatarPreview.parentNode.replaceChild(img, avatarPreview);
-                }
-            };
-            reader.readAsDataURL(file);
-        });
-    }
+    avatarInput?.addEventListener('change', function(e){
+        const file = e.target.files[0];
+        if(!file) return;
+        if(!file.type.startsWith('image/')) { alert('Faqat rasm fayllari qabul qilinadi!'); return; }
+        if(file.size>5*1024*1024) { alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!'); return; }
+        const reader = new FileReader();
+        reader.onload = function(ev){
+            if(avatarPreview.tagName==='IMG') avatarPreview.src=ev.target.result;
+            else avatarPreview.innerHTML='<img src="'+ev.target.result+'" class="profile-avatar">';
+        };
+        reader.readAsDataURL(file);
+    });
 
     // Bio character counter
     const bio = document.querySelector('textarea[name="bio"]');
-    if(bio) {
-        const counter = bio.nextElementSibling;
-        bio.addEventListener('input', function(){
-            const remaining = 500 - this.value.length;
-            if(remaining < 50) {
-                counter.innerHTML = `<i class="fas fa-exclamation-triangle me-1" style="color:red;"></i>${remaining} ta belgi qoldi`;
-            } else {
-                counter.innerHTML = `<i class="far fa-keyboard me-1"></i>${remaining} ta belgi qoldi`;
-            }
-        });
-    }
+    const counter = bio?.nextElementSibling;
+    bio?.addEventListener('input', function(){
+        const remaining = 500-this.value.length;
+        counter.innerHTML = remaining < 50 ? `<i class="fas fa-exclamation-triangle me-1" style="color:red;"></i>${remaining} ta belgi qoldi` : `${remaining} ta belgi qoldi`;
+    });
 });
 </script>
 {% endblock %}
