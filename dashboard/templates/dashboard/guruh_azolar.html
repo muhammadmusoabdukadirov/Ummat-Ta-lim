@@ -1,0 +1,406 @@
+{% load static %}
+
+<style>
+    .azolar-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+        margin-top: -1.5rem;
+        color: white;
+        border-radius: 0 0 2rem 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-tabs {
+        background: white;
+        border-radius: 1rem;
+        padding: 0.5rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+
+    .filter-tab {
+        display: inline-block;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        color: #4a5568;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        margin-right: 0.5rem;
+    }
+
+    .filter-tab:hover {
+        background: #f7fafc;
+    }
+
+    .filter-tab.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .azolar-table {
+        background: white;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .table th {
+        background: #f8f9fc;
+        font-weight: 600;
+        color: #4a5568;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 1rem;
+    }
+
+    .table td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .azolar-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .holat-badge {
+        padding: 0.35rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .badge-kutilmoqda {
+        background: #fefcbf;
+        color: #744210;
+    }
+
+    .badge-qabul_qilingan {
+        background: #c6f6d5;
+        color: #22543d;
+    }
+
+    .badge-rad_etilgan {
+        background: #fed7d7;
+        color: #822727;
+    }
+
+    .badge-bloklangan {
+        background: #e2e8f0;
+        color: #4a5568;
+    }
+
+    .btn-action {
+        padding: 0.4rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: none;
+        margin-right: 0.5rem;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-warning {
+        background: #ffc107;
+        color: #212529;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box input {
+        padding-right: 3rem;
+        border-radius: 2rem;
+        border: 2px solid #e2e8f0;
+        padding: 0.75rem 1.5rem;
+    }
+
+    .search-box i {
+        position: absolute;
+        right: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+    }
+
+    .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .stats-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+</style>
+<!-- Header -->
+<div class="azolar-header text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-2">
+            <i class="fas fa-users-cog me-3"></i>A'zolarni boshqarish
+        </h1>
+        <p class="lead mb-0">
+            <a href="{% url 'guruh_detail' guruh.id %}" class="text-white text-decoration-none">
+                {{ guruh.nomi }} <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="stats-number">{{ azoliklar.count }}</div>
+                <div class="stats-label">Jami a'zolar</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <div class="stats-number">{{ azoliklar|dictsort:"holat"|length }}</div>
+                <div class="stats-label">Qabul qilingan</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
+                <div class="stats-number">{{ azoliklar|dictsort:"holat"|length }}</div>
+                <div class="stats-label">Kutilmoqda</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">
+                <div class="stats-number">{{ azoliklar|dictsort:"holat"|length }}</div>
+                <div class="stats-label">Rad etilgan</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs text-center">
+        <span class="filter-tab active" data-filter="all">Barchasi</span>
+        <span class="filter-tab" data-filter="kutilmoqda">Kutilmoqda</span>
+        <span class="filter-tab" data-filter="qabul_qilingan">Qabul qilingan</span>
+        <span class="filter-tab" data-filter="rad_etilgan">Rad etilgan</span>
+        <span class="filter-tab" data-filter="bloklangan">Bloklangan</span>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+        <div class="col-md-6 mx-auto">
+            <div class="search-box">
+                <input type="text" class="form-control" id="searchInput" placeholder="A'zo qidirish...">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- A'zolar table -->
+    <div class="azolar-table">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>A'zo</th>
+                    <th>Email</th>
+                    <th>Telefon</th>
+                    <th>Qo'shilgan sana</th>
+                    <th>Holat</th>
+                    <th>Amallar</th>
+                </tr>
+            </thead>
+            <tbody id="azolarTableBody">
+                {% for azolik in azoliklar %}
+                <tr class="azola-row" data-holat="{{ azolik.holat }}">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if azolik.user.profile.avatar %}
+                                <img src="{{ azolik.user.profile.avatar.url }}" class="azolar-avatar me-2">
+                            {% else %}
+                                <div class="avatar-placeholder me-2">
+                                    {{ azolik.user.username|first|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ azolik.user.get_full_name|default:azolik.user.username }}</strong>
+                                <small class="d-block text-muted">@{{ azolik.user.username }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ azolik.user.email|default:"-" }}</td>
+                    <td>{{ azolik.user.profile.phone|default:"-" }}</td>
+                    <td>{{ azolik.qoshilgan_sana|date:"d.m.Y" }}</td>
+                    <td>
+                        <span class="holat-badge badge-{{ azolik.holat }}">
+                            {% if azolik.holat == 'kutilmoqda' %}
+                                <i class="fas fa-clock me-1"></i>Kutilmoqda
+                            {% elif azolik.holat == 'qabul_qilingan' %}
+                                <i class="fas fa-check-circle me-1"></i>Qabul qilingan
+                            {% elif azolik.holat == 'rad_etilgan' %}
+                                <i class="fas fa-times-circle me-1"></i>Rad etilgan
+                            {% else %}
+                                <i class="fas fa-ban me-1"></i>Bloklangan
+                            {% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <form method="post" action="" class="me-1" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="azolik_id" value="{{ azolik.id }}">
+                                <input type="hidden" name="holat" value="qabul_qilingan">
+                                <button type="submit" class="btn-action btn-success" title="Qabul qilish" {% if azolik.holat == 'qabul_qilingan' %}disabled{% endif %}>
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </form>
+                            
+                            <form method="post" action="" class="me-1" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="azolik_id" value="{{ azolik.id }}">
+                                <input type="hidden" name="holat" value="rad_etilgan">
+                                <button type="submit" class="btn-action btn-danger" title="Rad etish" {% if azolik.holat == 'rad_etilgan' %}disabled{% endif %}>
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </form>
+                            
+                            <form method="post" action="" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="azolik_id" value="{{ azolik.id }}">
+                                <input type="hidden" name="holat" value="bloklangan">
+                                <button type="submit" class="btn-action btn-secondary" title="Bloklash" {% if azolik.holat == 'bloklangan' %}disabled{% endif %}>
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4">
+                        <i class="fas fa-users-slash fa-3x text-muted mb-3"></i>
+                        <h5>Hozircha a'zolar yo'q</h5>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Back button -->
+    <div class="text-center mt-4">
+        <a href="{% url 'guruh_detail' guruh.id %}" class="btn btn-outline-primary btn-lg px-5">
+            <i class="fas fa-arrow-left me-2"></i>Guruh sahifasiga qaytish
+        </a>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Filter tabs
+        const filterTabs = document.querySelectorAll('.filter-tab');
+        const rows = document.querySelectorAll('.azola-row');
+        const searchInput = document.getElementById('searchInput');
+        
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                filterTabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                
+                rows.forEach(row => {
+                    const holat = row.dataset.holat;
+                    if (filter === 'all' || holat === filter) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Search functionality
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        // Confirmation for actions
+        const forms = document.querySelectorAll('form');
+        forms.forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const holat = this.querySelector('input[name="holat"]').value;
+                let message = '';
+                
+                if (holat === 'qabul_qilingan') {
+                    message = 'A\'zoni qabul qilishni tasdiqlaysizmi?';
+                } else if (holat === 'rad_etilgan') {
+                    message = 'A\'zoni rad etishni tasdiqlaysizmi?';
+                } else if (holat === 'bloklangan') {
+                    message = 'A\'zoni bloklashni tasdiqlaysizmi?';
+                }
+                
+                if (!confirm(message)) {
+                    e.preventDefault();
+                }
+            });
+        });
+    });
+</script>

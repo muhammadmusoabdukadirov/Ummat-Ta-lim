@@ -130,7 +130,7 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),  # Bu papkani yarat
+    # os.path.join(BASE_DIR, 'static'),  # Bu papkani yarat
 ]
 # Media files
 MEDIA_URL = '/media/'

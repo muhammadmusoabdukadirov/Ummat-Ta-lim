@@ -1,15 +1,133 @@
 {% extends 'core/base.html' %}
 {% block content %}
-<div class="container py-5">
-    <h2>Kirish</h2>
-    <form method="POST">
+
+<div class="container py-5" style="max-width: 500px;">
+
+    <div class="text-center mb-4">
+        <h2 class="text-primary fw-bold">Platformaga kirish</h2>
+        <p class="text-muted">Hisobingizga kirish uchun ma'lumotlaringizni kiriting</p>
+    </div>
+
+    <form method="POST" class="border-0 rounded-4 shadow-lg p-4"
+    style="background: linear-gradient(145deg, #f0f8ff 0%, #e6f3ff 100%);">
+
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary">Kirish</button>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold text-primary">
+                <i class="bi bi-person-circle me-2"></i>Foydalanuvchi nomi
+            </label>
+            {{ form.username }}
+        </div>
+
+        <div class="mb-4 position-relative">
+            <label class="form-label fw-semibold text-primary">
+                <i class="bi bi-lock-fill me-2"></i>Parol
+            </label>
+
+            {{ form.password }}
+
+            <span onclick="togglePassword()" 
+            style="position:absolute; right:15px; top:42px; cursor:pointer;">
+            👁
+            </span>
+
+        </div>
+
+        <button type="submit"
+        class="btn btn-primary w-100 py-2 fw-semibold rounded-3 mb-3"
+        style="background: linear-gradient(135deg, #0d6efd, #0b5ed7); border:none;">
+
+            <i class="bi bi-box-arrow-in-right me-2"></i>Kirish
+
+        </button>
+
+        <div class="text-center">
+
+            <p class="mb-2 text-muted">
+                Hisobingiz yo‘qmi?
+                <a href="{% url 'register' %}"
+                class="text-primary fw-semibold text-decoration-none">
+                Registratsiya
+                </a>
+            </p>
+
+            <a href="{% url 'password_reset' %}"
+            class="text-decoration-none text-primary fw-semibold">
+            Parolni unutdingizmi?
+            </a>
+
+        </div>
+
     </form>
-    <p>Ro‘yxatdan o‘tmaganmisiz? <a href="{% url 'register' %}">Registratsiya</a></p>
-    <a href="{% url 'password_reset' %}">
-        Parolni unutdingizmi?
-    </a>
+
 </div>
+
+
+<style>
+
+/* input stillari register bilan bir xil */
+
+input[type="text"],
+input[type="password"]{
+
+width:100%;
+padding:10px 15px;
+
+border:2px solid #cfe2ff;
+
+border-radius:10px;
+
+font-size:1rem;
+
+transition:all 0.3s ease;
+
+background:white;
+
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus{
+
+border-color:#0d6efd;
+
+outline:none;
+
+box-shadow:0 0 0 4px rgba(13,110,253,0.15);
+
+}
+
+/* hover effekt */
+
+form:hover{
+
+box-shadow:0 1rem 3rem rgba(13,110,253,0.175)!important;
+
+transition:0.3s;
+
+}
+
+</style>
+
+
+<script>
+
+function togglePassword(){
+
+let input=document.getElementById("id_password")
+
+if(input.type==="password"){
+
+input.type="text"
+
+}else{
+
+input.type="password"
+
+}
+
+}
+
+</script>
+
 {% endblock %}

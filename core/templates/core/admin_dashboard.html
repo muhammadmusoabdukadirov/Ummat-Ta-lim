@@ -101,6 +101,38 @@
                 </div>
             </div>
         </div>
+
+                <!-- Guruhlar Card -->
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card card-hover bg-purple text-white shadow-lg">
+                <div class="card-body text-center py-4">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fas fa-users fa-3x"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">Guruhlar Boshqaruvi</h3>
+                    <p class="card-text opacity-75">O'quv guruhlarini boshqarish</p>
+                    <a href="{% url 'guruhlar_list' %}" class="btn btn-light btn-rounded stretched-link">
+                        <i class="fas fa-arrow-right me-1"></i> Kirish
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yangi guruh yaratish Card -->
+        <div class="col-xl-3 col-lg-4 col-md-6">
+            <div class="card card-hover bg-danger text-white shadow-lg">
+                <div class="card-body text-center py-4">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fas fa-plus-circle fa-3x"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">Yangi Guruh</h3>
+                    <p class="card-text opacity-75">Yangi o'quv guruhi yaratish</p>
+                    <a href="{% url 'guruh_yaratish' %}" class="btn btn-light btn-rounded stretched-link">
+                        <i class="fas fa-arrow-right me-1"></i> Yaratish
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -147,6 +179,14 @@
 </div>
 
 <style>
+    .bg-purple {
+        background: linear-gradient(135deg, #6f42c1 0%, #6610f2 100%) !important;
+    }
+
+    .bg-danger {
+        background: linear-gradient(135deg, #e74a3b 0%, #c0392b 100%) !important;
+    }
+    
     .gold-btn{
     display:inline-block;
     padding:2px;

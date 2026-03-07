@@ -14,7 +14,6 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     
-
     <!-- Custom CSS -->
     <style>
         :root {
@@ -37,12 +36,68 @@
         .navbar {
             box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
             background: linear-gradient(135deg, var(--primary) 0%, #224abe 100%);
+            padding: 0.5rem 0;
         }
         
         .navbar-brand {
             font-weight: 700;
             letter-spacing: 0.5px;
             font-size: 1.5rem;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+            transform: translateY(-2px);
+        }
+        
+        /* Profil rasmi uchun style */
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .profile-avatar:hover {
+            transform: scale(1.1);
+            border-color: white;
+        }
+        
+        .profile-placeholder {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        
+        /* Profil linki */
+        .profile-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.25rem 0.5rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .profile-link:hover {
+            background: rgba(255,255,255,0.1);
         }
         
         main {
@@ -78,6 +133,33 @@
             color: #fff;
         }
         
+        /* Dropdown menu */
+        .dropdown-menu {
+            margin-top: 10px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border: none;
+            padding: 0.5rem 0;
+        }
+        
+        .dropdown-item {
+            padding: 0.5rem 1.5rem;
+            transition: all 0.2s;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fc;
+        }
+        
+        .dropdown-item i {
+            width: 20px;
+            color: var(--primary);
+        }
+        
+        .dropdown-item.text-danger i {
+            color: #e74a3b;
+        }
+        
         /* Animation classes */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -101,91 +183,111 @@
             background: var(--primary);
             border-radius: 4px;
         }
+        
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
     </style>
+    <style>
+    .navbar {
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+    }
+    .navbar-brand {
+        font-size: 1.2rem !important;
+    }
+    .nav-link {
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+        font-size: 0.9rem !important;
+    }
+    .dropdown-menu {
+        font-size: 0.9rem !important;
+    }
+    .dropdown-item {
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+    }
+</style>
     
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navigation -->
-<!-- Navigation -->
-            <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
-                <div class="container">
-                    <a class="navbar-brand" href="{% url 'home' %}">
-                        <i class="fas fa-graduation-cap me-2"></i>Ummat Ta'lim
+<!-- Navigation - kichik versiya -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top py-1">  <!-- py-1 qo'shildi -->
+    <div class="container">
+        <a class="navbar-brand fs-5" href="{% url 'home' %}">  <!-- fs-5 = kichikroq font -->
+            <i class="fas fa-graduation-cap me-1"></i>Ummat Ta'lim
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <!-- Admin Panel -->
+                {% if request.user.is_staff %}
+                <li class="nav-item">
+                    <a class="nav-link py-1" href="{% url 'admin_dashboard' %}">  <!-- py-1 qo'shildi -->
+                        <i class="fas fa-tachometer-alt me-1"></i> Admin Panel
                     </a>
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="navbarNav">
-                        <ul class="navbar-nav ms-auto">
-                            <!-- Admin Panel -->
-                            {% if request.user.is_staff %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'admin_dashboard' %}">
-                                    <i class="fas fa-tachometer-alt me-1"></i> Admin Panel
-                                </a>
-                            </li>
-                            {% endif %}
+                </li>
+                {% endif %}
 
-                            <!-- Authenticated user links -->
-                            {% if user.is_authenticated %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'profile' %}">
-                                    <i class="fas fa-user me-1"></i> {{ user.username }}
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'logout' %}">
-                                    <i class="fas fa-sign-out-alt me-1"></i> Logout
-                                </a>
-                            </li>
-                            {% else %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'login' %}">
-                                    <i class="fas fa-sign-in-alt me-1"></i> Login
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{% url 'register' %}">
-                                    <i class="fas fa-user-plus me-1"></i> Register
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </div>
-                </div>
-            </nav>
-                        {% if user.is_authenticated %}
-                            <!-- Profil linki -->
-                            <li><a href="{% url 'profile' %}">{{ user.username }} profili</a></li>
+                <!-- Fanlar -->
+                <li class="nav-item">
+                    <a class="nav-link py-1" href="{% url 'all_fans' %}">  <!-- py-1 qo'shildi -->
+                        <i class="fas fa-book me-1"></i> Fanlar
+                    </a>
+                </li>
+
+                <!-- Guruhlar -->
+                <!-- <li class="nav-item">
+                    <a class="nav-link py-1" href="{% url 'guruhlar_list' %}">  <!-- py-1 qo'shildi 
+                        <i class="fas fa-users me-1"></i> Guruhlar
+                    </a>
+                </li>-->
+
+                <!-- Authenticated user links -->
+                {% if user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center py-1" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <!-- Profil rasm - kichik -->
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="Avatar" class="rounded-circle me-1" style="width: 24px; height: 24px; object-fit: cover; border: 2px solid rgba(255,255,255,0.5);">
                         {% else %}
-                            <li><a href="{% url 'login' %}">Kirish</a></li>
+                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-1" 
+                                 style="width: 24px; height: 24px; font-size: 0.7rem; font-weight: bold; border: 2px solid rgba(255,255,255,0.5);">
+                                {{ user.username|first|upper }}
+                            </div>
                         {% endif %}
+                        <span class="small">{{ user.username }}</span>  <!-- small qo'shildi -->
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item py-1" href="{% url 'profile' %}"><i class="fas fa-user me-2"></i>Profil</a></li>
+                        <li><a class="dropdown-item py-1" href="{% url 'profile_edit' %}"><i class="fas fa-edit me-2"></i>Tahrirlash</a></li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li><a class="dropdown-item py-1 text-danger" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Chiqish</a></li>
                     </ul>
-                </nav>
-
-                    <!-- Logout -->
-                    {% if user.is_authenticated %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'logout' %}">
-                            <i class="fas fa-sign-out-alt me-1"></i> Logout
-                        </a>
-                    </li>
-
-                    {% else %}
-                    <!-- Login -->
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'login' %}">
-                            <i class="fas fa-sign-in-alt me-1"></i> Login
-                        </a>
-                    </li>
-                    <!-- Register -->
-
-                    {% endif %}
-                </ul>
-            </div>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link py-1" href="{% url 'login' %}">
+                        <i class="fas fa-sign-in-alt me-1"></i> Kirish
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link py-1" href="{% url 'register' %}">
+                        <i class="fas fa-user-plus me-1"></i> Ro'yxatdan o'tish
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
         </div>
-    </nav>
+    </div>
+</nav>
+
+<!-- Qo'shimcha CSS -->
+
 
     <!-- Main Content -->
     <main class="animate-fade">
@@ -195,9 +297,34 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-dark text-white py-3 mt-auto">
-        <div class="container text-center">
-            <p class="mb-0">&copy; {% now "Y" %} Ummat Ta'lim. Barcha huquqlar himoyalangan.</p>
+    <footer class="footer text-white py-4 mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h5><i class="fas fa-graduation-cap me-2"></i>Ummat Ta'lim</h5>
+                    <p class="small opacity-75">Bilim va taraqqiyot sari yo'lda</p>
+                </div>
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h5>Tezkor havolalar</h5>
+                    <ul class="list-unstyled small">
+                        <li><a href="{% url 'all_fans' %}" class="text-white text-decoration-none opacity-75 hover-opacity-100">Fanlar</a></li>
+                        <li><a href="{% url 'guruhlar_list' %}" class="text-white text-decoration-none opacity-75 hover-opacity-100">Guruhlar</a></li>
+                        <li><a href="#" class="text-white text-decoration-none opacity-75 hover-opacity-100">Aloqa</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Bog'lanish</h5>
+                    <ul class="list-unstyled small">
+                        <li><i class="fas fa-envelope me-2"></i>info@ummattalim.uz</li>
+                        <li><i class="fas fa-phone me-2"></i>+998 XX XXX-XX-XX</li>
+                        <li><i class="fab fa-telegram me-2"></i>@ummattalim</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="opacity-25 my-3">
+            <div class="text-center small opacity-75">
+                &copy; {% now "Y" %} Ummat Ta'lim. Barcha huquqlar himoyalangan.
+            </div>
         </div>
     </footer>
 
@@ -206,7 +333,6 @@
     
     <!-- Custom JS -->
     <script>
-        // Enable tooltips
         document.addEventListener('DOMContentLoaded', function() {
             // Delete confirmation
             document.querySelectorAll('.confirm-delete').forEach(link => {
@@ -223,6 +349,12 @@
                     this.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Yuklanmoqda...';
                     this.disabled = true;
                 });
+            });
+            
+            // Tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
             });
         });
         

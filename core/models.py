@@ -8,8 +8,8 @@ class Fan(models.Model):
         return self.nomi
     
     class Meta:
-        verbose_name = "Fan"
-        verbose_name_plural = "Fanlar"
+        verbose_name = 'Fan'
+        verbose_name_plural = 'Fanlar'
 
 class Ustoz(models.Model):
     ism = models.CharField(max_length=100)

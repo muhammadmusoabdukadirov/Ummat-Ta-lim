@@ -1,0 +1,57 @@
+{% extends 'core/base.html' %}
+{% block title %}To'liq ma'lumot - {{ profile.user.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+body { background: linear-gradient(135deg,#e0eafc,#cfdef3); font-family:'Segoe UI', sans-serif; }
+.card { background: rgba(255,255,255,0.15); backdrop-filter: blur(10px); border-radius:20px; padding:2rem; margin-top:2rem; box-shadow:0 8px 30px rgba(0,0,0,0.15);}
+.info-item { padding:0.8rem 1rem; border-bottom:1px solid rgba(255,255,255,0.3); display:flex; justify-content:space-between; color:#2c3e50;}
+
+body { background: linear-gradient(135deg,#e0eafc,#cfdef3); font-family:'Segoe UI', sans-serif; }
+.card { 
+    background: rgba(255,255,255,0.15); 
+    backdrop-filter: blur(10px); 
+    border-radius:30px; 
+    padding:2rem; 
+    margin-top:2rem; 
+    box-shadow:0 8px 30px rgba(0,0,0,0.15);
+    position: relative;
+}
+.info-item { padding:0.8rem 1rem; border-bottom:1px solid rgba(255,255,255,0.3); display:flex; justify-content:space-between; color:#2c3e50;}
+
+/* Ortga tugma stili */
+.back-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    padding: 0.8rem 2rem;
+    background-color: #3498db; /* Kok rang */
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s, transform 0.2s;
+}
+.back-btn:hover {
+    background-color: #2980b9;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card fade-in">
+        <h2>{{ profile.user.get_full_name|default:profile.user.username }}</h2>
+        <p><strong>Email:</strong> {{ profile.user.email }}</p>
+        <p><strong>Telefon:</strong> {{ profile.phone|default:"-" }}</p>
+        <p><strong>Tug'ilgan sana:</strong> {{ profile.birth_date|default:"-" }}</p>
+        <p><strong>Manzil:</strong> {{ profile.address|default:"-" }}</p>
+        {% if profile.telegram %}<p><strong>Telegram:</strong> <a href="{{ profile.telegram }}" target="_blank">{{ profile.telegram }}</a></p>{% endif %}
+        {% if profile.website %}<p><strong>Website:</strong> <a href="{{ profile.website }}" target="_blank">{{ profile.website }}</a></p>{% endif %}
+        <p><strong>Bio:</strong> {{ profile.bio|default:"-" }}</p>
+
+        <a href="{% url 'profile' %}" class="back-btn"><- Ortga</a>
+    </div>
+</div>
+{% endblock %}

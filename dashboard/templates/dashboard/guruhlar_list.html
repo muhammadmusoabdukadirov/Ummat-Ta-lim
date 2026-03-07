@@ -1,0 +1,351 @@
+{% load static %}
+
+<style>
+    .guruh-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 3rem 0;
+        margin-top: -1.5rem;
+        color: white;
+        border-radius: 0 0 2rem 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .guruh-card {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        height: 100%;
+        background: white;
+    }
+
+    .guruh-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+    }
+
+    .guruh-image {
+        height: 160px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .guruh-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .guruh-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: rgba(255,255,255,0.95);
+        color: #667eea;
+    }
+
+    .guruh-content {
+        padding: 1.5rem;
+    }
+
+    .guruh-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: #2d3748;
+    }
+
+    .guruh-teacher {
+        color: #718096;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+    }
+
+    .guruh-teacher i {
+        color: #667eea;
+        width: 20px;
+    }
+
+    .guruh-stats {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 1rem;
+    }
+
+    .stat-item {
+        text-align: center;
+    }
+
+    .stat-value {
+        font-weight: 700;
+        color: #2d3748;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #a0aec0;
+    }
+
+    .guruh-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn-guruh {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 0.5rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-guruh:hover {
+        transform: translateX(5px);
+        color: white;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .filter-card {
+        background: white;
+        border-radius: 1rem;
+        padding: 1.5rem;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        margin-bottom: 2rem;
+    }
+
+    .filter-title {
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 1rem;
+    }
+
+    .filter-btn {
+        background: #f7fafc;
+        border: 2px solid #e2e8f0;
+        color: #4a5568;
+        padding: 0.5rem 1rem;
+        border-radius: 2rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: transparent;
+        color: white;
+    }
+
+    .daraja-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .daraja-boshlangich { background: #c6f6d5; color: #22543d; }
+    .daraja-orta { background: #fefcbf; color: #744210; }
+    .daraja-yuqori { background: #fed7d7; color: #822727; }
+    .daraja-advanced { background: #e9d8fd; color: #44337a; }
+
+    .create-guruh-btn {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .create-guruh-btn:hover {
+        transform: scale(1.1) rotate(90deg);
+        color: white;
+    }
+</style>
+<!-- Header -->
+<div class="guruh-header text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="fas fa-users me-3"></i>O'quv Guruhlari
+        </h1>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filter Section -->
+    <div class="filter-card">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h5 class="filter-title">
+                    <i class="fas fa-filter me-2" style="color: #667eea;"></i>ADMIN TOMONDAN YARATILGAN FANLAR
+                </h5>
+                <div>
+                    <a href="{% url 'guruhlar_list' %}" class="filter-btn {% if not request.GET.fan %}active{% endif %}">
+                        <i class="fas fa-book me-1"></i>Barchasi
+                    </a>
+                    {% for fan in fanlar %}
+                        <a href="?fan={{ fan.id }}" class="filter-btn {% if request.GET.fan == fan.id|stringformat:'i' %}active{% endif %}">
+                            {{ fan.nomi }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <!--<div class="col-md-6">
+                <h5 class="filter-title">
+                    <i class="fas fa-level-up-alt me-2" style="color: #667eea;"></i>Daraja bo'yicha filter
+                </h5>
+                <div>
+                    <a href="{% url 'guruhlar_list' %}" class="filter-btn {% if not request.GET.daraja %}active{% endif %}">
+                        Barchasi
+                    </a>
+                    <a href="?daraja=boshlangich" class="filter-btn {% if request.GET.daraja == 'boshlangich' %}active{% endif %}">
+                        Boshlang'ich
+                    </a>
+                    <a href="?daraja=orta" class="filter-btn {% if request.GET.daraja == 'orta' %}active{% endif %}">
+                        O'rta
+                    </a>
+                    <a href="?daraja=yuqori" class="filter-btn {% if request.GET.daraja == 'yuqori' %}active{% endif %}">
+                        Yuqori
+                    </a>
+                    <a href="?daraja=advanced" class="filter-btn {% if request.GET.daraja == 'advanced' %}active{% endif %}">
+                        Advanced
+                    </a>
+                </div>
+            </div>-->
+        </div>
+    </div>
+
+    <!-- Guruhlar Grid -->
+    <div class="row g-4">
+        {% for guruh in guruhlar %}
+        <div class="col-lg-4 col-md-6">
+            <div class="guruh-card">
+                <div class="guruh-image">
+                    {% if guruh.rasm %}
+                        <img src="{{ guruh.rasm.url }}" alt="{{ guruh.nomi }}">
+                    {% else %}
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-users fa-4x" style="color: rgba(255,255,255,0.3);"></i>
+                        </div>
+                    {% endif %}
+                    <span class="guruh-badge">
+                        <i class="fas fa-user-graduate me-1"></i>{{ guruh.get_azalar_soni }}/{{ guruh.max_azalar }}
+                    </span>
+                </div>
+                
+                <div class="guruh-content">
+                    <span class="daraja-badge daraja-{{ guruh.daraja }} mb-2 d-inline-block">
+                        {{ guruh.get_daraja_display }}
+                    </span>
+                    
+                    <h3 class="guruh-title">{{ guruh.nomi }}</h3>
+                    
+                    <p class="guruh-teacher">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>{{ guruh.ustoz.get_full_name|default:guruh.ustoz.username }}
+                    </p>
+                    
+                    <p class="text-muted small mb-3">
+                        <i class="fas fa-book me-2"></i>{{ guruh.fan.nomi }}
+                    </p>
+                    
+                    <div class="guruh-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ guruh.vazifalar.count }}</div>
+                            <div class="stat-label">Vazifalar</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ guruh.get_bosh_joylar }}</div>
+                            <div class="stat-label">Bo'sh joy</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">
+                                {% if guruh in user_guruhlari %}
+                                    <i class="fas fa-check-circle text-success"></i>
+                                {% else %}
+                                    <i class="fas fa-plus-circle text-primary"></i>
+                                {% endif %}
+                            </div>
+                            <div class="stat-label">Holat</div>
+                        </div>
+                    </div>
+                    
+                    <div class="guruh-footer">
+                        <span class="text-muted small">
+                            <i class="far fa-calendar me-1"></i>{{ guruh.yaratilgan_sana|date:"d.m.Y" }}
+                        </span>
+                        <a href="{% url 'guruh_detail' guruh.id %}" class="btn-guruh">
+                            <span>Batafsil</span>
+                            <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-users-slash fa-4x text-muted mb-3"></i>
+                <h3>Hozircha guruhlar mavjud emas</h3>
+                <p class="text-muted">Tez orada yangi guruhlar qo'shiladi</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Create Group Button (faqat adminlar uchun) -->
+{% if request.user.is_staff %}
+<a href="{% url 'guruh_yaratish' %}" class="create-guruh-btn" title="Yangi guruh yaratish"> ➕
+    <i class="fas fa-plus"></i>
+</a>
+{% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animation
+        const cards = document.querySelectorAll('.guruh-card');
+        cards.forEach((card, index) => {
+            card.style.animation = `fadeInUp 0.5s ease-out ${index * 0.1}s both`;
+        });
+    });
+</script>
+
+<style>
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
