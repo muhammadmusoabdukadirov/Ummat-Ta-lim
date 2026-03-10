@@ -46,3 +46,6 @@ class Aloqa(models.Model):
         verbose_name = "Aloqa"
         verbose_name_plural = "Aloqalar"
         ordering = ['-sana']
+        
+        
+        

@@ -1,0 +1,388 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Chat - Bosh sahifa{% endblock %}
+
+{% block extra_css %}
+<style>
+.chat-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.search-section {
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    padding: 30px;
+    color: white;
+}
+
+.search-box {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.search-input:focus {
+    outline: 3px solid #18bc9c;
+}
+
+.search-results {
+    max-width: 600px;
+    margin: 10px auto 0;
+    background: white;
+    border-radius: 10px;
+    max-height: 400px;
+    overflow-y: auto;
+    display: none;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.search-result-item:hover {
+    background: #f5f5f5;
+}
+
+.result-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    margin-right: 15px;
+    object-fit: cover;
+}
+
+.result-avatar-placeholder {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #18bc9c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 20px;
+    margin-right: 15px;
+}
+
+.result-info {
+    flex: 1;
+}
+
+.result-name {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 3px;
+}
+
+.result-email {
+    font-size: 12px;
+    color: #7f8c8d;
+}
+
+.online-badge {
+    width: 10px;
+    height: 10px;
+    background: #2ecc71;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 10px;
+}
+
+.rooms-section {
+    padding: 20px;
+}
+
+.room-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-radius: 10px;
+    transition: all 0.3s;
+    cursor: pointer;
+    margin-bottom: 10px;
+    background: white;
+    border: 1px solid #eee;
+}
+
+.room-item:hover {
+    background: #f8f9fa;
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.room-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-right: 15px;
+    object-fit: cover;
+}
+
+.room-info {
+    flex: 1;
+}
+
+.room-name {
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.room-last-message {
+    font-size: 13px;
+    color: #7f8c8d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+.room-time {
+    font-size: 11px;
+    color: #95a5a6;
+}
+
+.unread-badge {
+    background: #18bc9c;
+    color: white;
+    border-radius: 50px;
+    padding: 2px 8px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #7f8c8d;
+}
+
+.no-results {
+    text-align: center;
+    padding: 30px;
+    color: #7f8c8d;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container fade-in">
+    <!-- Qidiruv bo'limi -->
+    <div class="search-section">
+        <h2 class="text-center mb-4">
+            <i class="fas fa-search me-2"></i>Foydalanuvchilarni qidirish
+        </h2>
+        
+        <div class="search-box">
+            <input type="text" 
+                   id="searchInput" 
+                   class="search-input" 
+                   placeholder="Ism, username yoki email orqali qidirish..."
+                   autocomplete="off">
+            
+            <!-- Qidiruv natijalari -->
+            <div id="searchResults" class="search-results"></div>
+        </div>
+    </div>
+    
+    <!-- Chat xonalari -->
+    <div class="rooms-section">
+        <h3 class="mb-4">
+            <i class="fas fa-comments me-2"></i>Mening chatlarim
+            <small class="text-muted fs-6 ms-2">({{ rooms|length }} ta)</small>
+        </h3>
+        
+        <div id="roomsList">
+            {% for item in rooms %}
+            <div class="room-item" onclick="window.location.href='{% url 'chat:room' item.room.id %}'">
+                {% if item.other_user.avatar %}
+                    <img src="{{ item.other_user.avatar.url }}" class="room-avatar">
+                {% else %}
+                    <div class="room-avatar" style="background: linear-gradient(135deg, #18bc9c, #16a085); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold;">
+                        {{ item.other_user.user.username|first|upper }}
+                    </div>
+                {% endif %}
+                
+                <div class="room-info">
+                    <div class="room-name">
+                        {{ item.other_user.user.get_full_name|default:item.other_user.user.username }}
+                        {% if item.other_user.is_online %}
+                            <span class="online-badge"></span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if item.last_message %}
+                    <div class="room-last-message">
+                        <strong>{{ item.last_message.sender.user.username }}:</strong> 
+                        {{ item.last_message.text|truncatechars:50 }}
+                    </div>
+                    {% else %}
+                    <div class="room-last-message text-muted">
+                        <i>Hali xabar yo'q</i>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="text-end">
+                    {% if item.last_message %}
+                    <div class="room-time">{{ item.last_message.created_at|date:"H:i" }}</div>
+                    {% endif %}
+                    
+                    {% if item.unread_count > 0 %}
+                    <span class="unread-badge">{{ item.unread_count }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-comment-slash fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Sizda hali chatlar mavjud emas</p>
+                <p class="text-muted small">Yuqoridagi qidiruv orqali yangi chat boshlang</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let searchTimeout;
+let currentPage = 1;
+let hasMore = false;
+let loading = false;
+
+document.getElementById('searchInput').addEventListener('input', function(e) {
+    clearTimeout(searchTimeout);
+    const query = e.target.value.trim();
+    
+    if(query.length < 2) {
+        document.getElementById('searchResults').style.display = 'none';
+        return;
+    }
+    
+    searchTimeout = setTimeout(() => {
+        searchUsers(query, 1);
+    }, 500);
+});
+
+function searchUsers(query, page) {
+    const resultsDiv = document.getElementById('searchResults');
+    
+    if(page === 1) {
+        resultsDiv.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin me-2"></i>Qidirilmoqda...</div>';
+        resultsDiv.style.display = 'block';
+    }
+    
+    fetch(`/chat/search/?q=${encodeURIComponent(query)}&page=${page}`)
+        .then(response => response.json())
+        .then(data => {
+            if(page === 1) {
+                resultsDiv.innerHTML = '';
+            }
+            
+            if(data.results.length === 0 && page === 1) {
+                resultsDiv.innerHTML = '<div class="no-results"><i class="fas fa-user-slash fa-2x mb-2"></i><br>Hech narsa topilmadi</div>';
+                return;
+            }
+            
+            data.results.forEach(user => {
+                const item = document.createElement('div');
+                item.className = 'search-result-item';
+                item.onclick = () => startChat(user.id);
+                
+                let avatarHtml = '';
+                if(user.avatar) {
+                    avatarHtml = `<img src="${user.avatar}" class="result-avatar">`;
+                } else {
+                    avatarHtml = `<div class="result-avatar-placeholder">${user.username.charAt(0).toUpperCase()}</div>`;
+                }
+                
+                item.innerHTML = `
+                    ${avatarHtml}
+                    <div class="result-info">
+                        <div class="result-name">
+                            ${user.full_name}
+                            ${user.is_online ? '<span class="online-badge"></span>' : ''}
+                        </div>
+                        <div class="result-email">${user.email}</div>
+                    </div>
+                    <i class="fas fa-comment text-muted"></i>
+                `;
+                
+                resultsDiv.appendChild(item);
+            });
+            
+            if(data.has_more) {
+                const loadMore = document.createElement('div');
+                loadMore.className = 'text-center p-2';
+                loadMore.innerHTML = '<button class="btn btn-link" onclick="loadMore()">Ko\'proq yuklash</button>';
+                resultsDiv.appendChild(loadMore);
+                hasMore = true;
+                currentPage = page + 1;
+            } else {
+                hasMore = false;
+            }
+        });
+}
+
+function loadMore() {
+    if(loading || !hasMore) return;
+    
+    loading = true;
+    const query = document.getElementById('searchInput').value.trim();
+    searchUsers(query, currentPage);
+    loading = false;
+}
+
+function startChat(userId) {
+    fetch(`/chat/room/create/${userId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if(data.redirect_url) {
+                window.location.href = data.redirect_url;
+            } else if(data.error) {
+                alert(data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Xatolik yuz berdi');
+        });
+}
+
+// Infinite scroll for search results
+document.getElementById('searchResults').addEventListener('scroll', function(e) {
+    if(this.scrollTop + this.clientHeight >= this.scrollHeight - 10) {
+        loadMore();
+    }
+});
+
+// Click outside to close results
+document.addEventListener('click', function(e) {
+    const searchBox = document.querySelector('.search-box');
+    if(!searchBox.contains(e.target)) {
+        document.getElementById('searchResults').style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

@@ -30,6 +30,82 @@ body {
     box-shadow: 0 6px 20px rgba(0,0,0,0.2);
 }
 
+/* Header Actions - Tugmalar uchun */
+.header-actions {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    gap: 15px;
+    z-index: 10;
+}
+
+/* Chat tugmasi - chiroyli dizayn */
+.chat-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    background: linear-gradient(145deg, #18bc9c, #0e9e7e);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(24, 188, 156, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    gap: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    letter-spacing: 0.5px;
+}
+
+.chat-button i {
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+.chat-button:hover {
+    background: linear-gradient(145deg, #f39c12, #e67e22);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 30px rgba(243, 156, 18, 0.4);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.chat-button:hover i {
+    transform: rotate(10deg) scale(1.1);
+}
+
+.chat-button:active {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 15px rgba(243, 156, 18, 0.3);
+}
+
+/* Notification badge */
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #e74c3c;
+    color: white;
+    border-radius: 50px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Profile avatar */
 .profile-avatar, .avatar-placeholder {
     width: 140px;
     height: 140px;
@@ -141,22 +217,6 @@ body {
 
 .profile-more-link{
     display:inline-block;
-    margin-top:10px;
-    font-size:14px;
-    color:#007bff;
-    text-decoration:none;
-    border-bottom:1px dashed #007bff;
-    transition:0.3s;
-}
-
-.profile-more-link:hover{
-    color:#0056b3;
-    border-bottom:1px solid #0056b3;
-}
-
-
-.profile-more-link{
-    display:inline-block;
     margin-top:15px;
     padding:10px 22px;
     font-size:14px;
@@ -174,18 +234,103 @@ body {
     box-shadow:0 8px 20px rgba(0,0,0,0.25);
     background: linear-gradient(135deg, #f39c12, #e67e22);
 }
+
+/* Vaqt uchun stil */
+.profile-time {
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.profile-time i {
+    font-size: 12px;
+}
+
+/* Tooltip */
+[data-tooltip] {
+    position: relative;
+    cursor: pointer;
+}
+
+[data-tooltip]:before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: -40px;
+    right: 0;
+    background: #34495e;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 100;
+}
+
+[data-tooltip]:hover:before {
+    opacity: 1;
+    visibility: visible;
+    bottom: -45px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-actions {
+        position: relative;
+        top: 0;
+        right: 0;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    
+    .chat-button {
+        padding: 10px 20px;
+        font-size: 14px;
+    }
+}
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="profile-header fade-in">
+    <!-- O'ng tarafdagi tugmalar -->
+    <div class="header-actions">
+        <!-- Chat tugmasi (asosiy) -->
+        <a href="{% url 'home' %}" class="chat-button" data-tooltip="Chatga o'tish">
+            <i class="fas fa-comments"></i>
+            <span>Chat</span>
+            {% if unread_messages_count > 0 %}
+                <span class="notification-badge">{{ unread_messages_count }}</span>
+            {% endif %}
+        </a>
+        
+        <!-- Qo'shimcha tugma (agar kerak bo'lsa) -->
+        <a href="{% url 'my_rooms' %}" class="chat-button" style="background: linear-gradient(145deg, #3498db, #2980b9);" data-tooltip="Mening chatlarim">
+            <i class="fas fa fa-comment-dots"></i>
+        </a>
+    </div>
+
     {% if profile.avatar %}
         <img src="{{ profile.avatar.url }}" class="profile-avatar" id="avatarPreview">
     {% else %}
         <div class="avatar-placeholder" id="avatarPreview">{{ profile.user.username|first|upper }}</div>
     {% endif %}
+    
     <h2>{{ profile.user.get_full_name|default:profile.user.username }}</h2>
     <p><i class="fas fa-envelope me-2"></i>{{ profile.user.email }}</p>
+    
+    <!-- Vaqt ma'lumoti (daqiqa va sekund bilan) -->
+    <div class="profile-time">
+        <i class="fas fa-clock"></i>
+        Profil yaratilgan: {{ profile.user.date_joined|date:"d.m.Y H:i:s" }}
+    </div>
 
     <!-- To'liq ma'lumot link -->
     <a href="{% url 'malumot' %}" class="profile-more-link">
@@ -194,28 +339,14 @@ body {
 </div>
 
 <div class="container mt-5">
-    <div class="row g-4">
-        <!-- Main Info Form -->
-
-
-        <!-- Sidebar -->
-        <div class="col-lg-4">
-            <div class="card p-3 fade-in">
-                <h5>Profil paydo bolgan vaqt, Minut sekunniham qoshaylik</h5>
-                {% if profile.telegram %}<div class="info-item"><i class="fab fa-telegram-plane me-1" style="color:#0088cc"></i>{{ profile.telegram }}</div>{% endif %}
-                {% if profile.website %}<div class="info-item"><i class="fas fa-globe me-1" style="color:#2c3e50"></i>{{ profile.website }}</div>{% endif %}
-                <div class="info-item"><i class="fas fa-calendar-check me-1" style="color:#18bc9c"></i>Qo'shilgan: {{ profile.user.date_joined|date:"d.m.Y" }}</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="container mt-5">
-    <div class="row justify-content-center g-4">
-        <div class="col-lg-6">
+    <div class="row g-4 justify-content-center">
+        <!-- Fanlar va Chat bo'limi -->
+        <div class="col-lg-8">
             <!-- Fanlar bo'limi -->
-            <div class="card p-4 fade-in">
-                <h4 class="mb-3 text-center">Fanlar</h4>
+            <div class="card p-4 fade-in mb-4">
+                <h4 class="mb-3 text-center">
+                    <i class="fas fa-book me-2"></i>Fanlar
+                </h4>
                 {% if fanlar %}
                     <ul class="list-group list-group-flush">
                         {% for fan in fanlar %}
@@ -228,34 +359,59 @@ body {
                 {% else %}
                     <p class="text-center text-muted">Siz hali hech qanday fan tanlamagansiz</p>
                 {% endif %}
-            </div>
-
-            <!-- Chat bo'limi -->
-            <div class="card p-4 mt-4 fade-in">
-                <h4 class="mb-3 text-center">Chat</h4>
-                <div class="chat-box" style="height:300px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:10px; background:#f9f9f9;">
-                    {% if chat_messages %}
-                        {% for msg in chat_messages %}
-                        <div class="mb-2">
-                            <strong>{{ msg.user.username }}:</strong> {{ msg.text }}
-                            <small class="text-muted d-block">{{ msg.created_at|date:"d.m.Y H:i" }}</small>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <p class="text-center text-muted mt-3">Chatda hali xabar yo‘q</p>
-                    {% endif %}
+                <div class="mt-3 text-center">
+                    <a href="{% url 'tanlangan_fanlar' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-plus me-2"></i>Fanlarni tahrirlash
+                    </a>
                 </div>
-                <form method="POST" class="mt-3">
-                    {% csrf_token %}
-                    <div class="input-group">
-                        <input type="text" name="chat_text" class="form-control" placeholder="Xabar yozing..." required>
-                        <button class="btn btn-primary" type="submit">Yuborish</button>
-                    </div>
-                </form>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card p-3 fade-in">
+                <h5 class="mb-3">Qo'shimcha ma'lumot</h5>
+                {% if profile.telegram %}
+                <div class="info-item">
+                    <span><i class="fab fa-telegram-plane me-2" style="color:#0088cc"></i>Telegram</span>
+                    <span class="info-value">{{ profile.telegram }}</span>
+                </div>
+                {% endif %}
+                
+                {% if profile.website %}
+                <div class="info-item">
+                    <span><i class="fas fa-globe me-2" style="color:#2c3e50"></i>Website</span>
+                    <span class="info-value">{{ profile.website }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="info-item">
+                    <span><i class="fas fa-calendar-check me-2" style="color:#18bc9c"></i>Qo'shilgan</span>
+                    <span class="info-value">{{ profile.user.date_joined|date:"d.m.Y H:i:s" }}</span>
+                </div>
+                
+                <div class="info-item">
+                    <span><i class="fas fa-clock me-2" style="color:#f39c12"></i>So'nggi kirish</span>
+                    <span class="info-value">{{ profile.user.last_login|date:"H:i:s d.m.Y" }}</span>
+                </div>
+                
+                <div class="info-item">
+                    <span><i class="fas fa-envelope me-2" style="color:#e74c3c"></i>Email status</span>
+                    <span class="info-value">
+                        {% if profile.user.email_verified %}
+                            <span class="badge bg-success">Tasdiqlangan</span>
+                        {% else %}
+                            <span class="badge bg-warning">Tasdiqlanmagan</span>
+                        {% endif %}
+                    </span>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
+
+
 
 {% endblock %}
 
@@ -266,26 +422,94 @@ document.addEventListener('DOMContentLoaded', () => {
     const avatarInput = document.getElementById('avatarInput');
     const avatarPreview = document.getElementById('avatarPreview');
 
-    avatarInput?.addEventListener('change', function(e){
-        const file = e.target.files[0];
-        if(!file) return;
-        if(!file.type.startsWith('image/')) { alert('Faqat rasm fayllari qabul qilinadi!'); return; }
-        if(file.size>5*1024*1024) { alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!'); return; }
-        const reader = new FileReader();
-        reader.onload = function(ev){
-            if(avatarPreview.tagName==='IMG') avatarPreview.src=ev.target.result;
-            else avatarPreview.innerHTML='<img src="'+ev.target.result+'" class="profile-avatar">';
-        };
-        reader.readAsDataURL(file);
-    });
+    if(avatarInput) {
+        avatarInput.addEventListener('change', function(e){
+            const file = e.target.files[0];
+            if(!file) return;
+            if(!file.type.startsWith('image/')) { 
+                alert('Faqat rasm fayllari qabul qilinadi!'); 
+                return; 
+            }
+            if(file.size > 5*1024*1024) { 
+                alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!'); 
+                return; 
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(ev){
+                if(avatarPreview.tagName === 'IMG') {
+                    avatarPreview.src = ev.target.result;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = ev.target.result;
+                    img.className = 'profile-avatar';
+                    avatarPreview.parentNode.replaceChild(img, avatarPreview);
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
 
     // Bio character counter
     const bio = document.querySelector('textarea[name="bio"]');
-    const counter = bio?.nextElementSibling;
-    bio?.addEventListener('input', function(){
-        const remaining = 500-this.value.length;
-        counter.innerHTML = remaining < 50 ? `<i class="fas fa-exclamation-triangle me-1" style="color:red;"></i>${remaining} ta belgi qoldi` : `${remaining} ta belgi qoldi`;
-    });
+    if(bio) {
+        const counter = bio.nextElementSibling;
+        bio.addEventListener('input', function(){
+            const remaining = 500 - this.value.length;
+            if(remaining < 50) {
+                counter.innerHTML = `<i class="fas fa-exclamation-triangle me-1" style="color:red;"></i>${remaining} ta belgi qoldi`;
+            } else {
+                counter.innerHTML = `<i class="far fa-keyboard me-1"></i>${remaining} ta belgi qoldi`;
+            }
+        });
+    }
 });
+
+// Chat boshlash funksiyasi
+function startChat(userId) {
+    fetch(`/chat/room/create/${userId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if(data.redirect_url) {
+                window.location.href = data.redirect_url;
+            } else if(data.error) {
+                alert(data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Xatolik yuz berdi');
+        });
+}
+
+// O'qilmagan xabarlarni tekshirish
+function checkUnreadMessages() {
+    fetch('/chat/api/unread-count/')
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.querySelector('.notification-badge');
+            if(data.count > 0) {
+                if(badge) {
+                    badge.textContent = data.count;
+                } else {
+                    const chatButton = document.querySelector('.chat-button');
+                    if(chatButton) {
+                        const newBadge = document.createElement('span');
+                        newBadge.className = 'notification-badge';
+                        newBadge.textContent = data.count;
+                        chatButton.appendChild(newBadge);
+                    }
+                }
+            } else if(badge) {
+                badge.remove();
+            }
+        });
+}
+
+// Har 30 sekundda o'qilmagan xabarlarni tekshirish
+setInterval(checkUnreadMessages, 30000);
+
+// Sahifa yuklanganda tekshirish
+checkUnreadMessages();
 </script>
 {% endblock %}

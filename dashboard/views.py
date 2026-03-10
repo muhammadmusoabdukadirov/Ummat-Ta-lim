@@ -1,7 +1,6 @@
 # dashboard/views.py
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from .models import Profile, Guruh, GuruhAzosi, UygaVazifa, VazifaBajarish
 from django.contrib import messages
 from .forms import ProfileForm, UserForm, GuruhForm, UygaVazifaForm, VazifaBajarishForm
 from django.db.models import Count, Q
@@ -9,6 +8,13 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.utils import timezone
 from core.models import Fan  # MUHIM: core.Fan
 from django.contrib.auth.models import User
+from django.http import JsonResponse, HttpResponseBadRequest
+from django.core.paginator import Paginator
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+import json
+from .models import *
+
 
 @login_required
 def malumot(request):
@@ -387,3 +393,413 @@ def tanlangan_fanlar(request):
         'tanlangan': tanlangan,
     }
     return render(request, 'dashboard/tanlangan_fanlar.html', context)
+
+
+
+# chat uchun views
+
+@login_required
+def chat_home(request):
+    """Chat bosh sahifasi"""
+    # Foydalanuvchini ChatUser modeliga qo'shish (agar mavjud bo'lmasa)
+    chat_user, created = ChatUser.objects.get_or_create(user=request.user)
+    
+    # Foydalanuvchini online qilish
+    chat_user.is_online = True
+    chat_user.last_seen = timezone.now()
+    chat_user.save()
+    
+    # Foydalanuvchining chat xonalari
+    rooms = ChatRoom.objects.filter(participants=chat_user).order_by('-updated_at')
+    
+    # Oxirgi xabarlar bilan
+    rooms_with_last_message = []
+    for room in rooms:
+        last_message = room.messages.first()
+        unread_count = Message.objects.filter(
+            room=room, 
+            is_read=False
+        ).exclude(sender=chat_user).count()
+        
+        other_user = room.get_other_user(request.user)
+        
+        rooms_with_last_message.append({
+            'room': room,
+            'last_message': last_message,
+            'unread_count': unread_count,
+            'other_user': other_user
+        })
+    
+    context = {
+        'rooms': rooms_with_last_message,
+        'chat_user': chat_user,
+        'online_users': ChatUser.objects.filter(is_online=True).exclude(user=request.user).count()
+    }
+    return render(request, 'chat/home.html', context)
+
+@login_required
+def search_users(request):
+    """Foydalanuvchilarni qidirish"""
+    query = request.GET.get('q', '')
+    page = request.GET.get('page', 1)
+    
+    if len(query) < 2:
+        return JsonResponse({'results': [], 'has_more': False})
+    
+    # Foydalanuvchilarni qidirish
+    users = User.objects.filter(
+        Q(username__icontains=query) |
+        Q(first_name__icontains=query) |
+        Q(last_name__icontains=query) |
+        Q(email__icontains=query)
+    ).exclude(
+        id=request.user.id  # O'zini chiqarib tashlash
+    ).select_related('chat_profile')
+    
+    # Bloklanganlarni chiqarib tashlash
+    chat_user = ChatUser.objects.get(user=request.user)
+    blocked_users = BlockedUser.objects.filter(blocker=chat_user).values_list('blocked_id', flat=True)
+    users = users.exclude(chat_profile__id__in=blocked_users)
+    
+    # Pagination
+    paginator = Paginator(users, 10)
+    users_page = paginator.get_page(page)
+    
+    results = []
+    for user in users_page:
+        chat_profile = getattr(user, 'chat_profile', None)
+        results.append({
+            'id': user.id,
+            'username': user.username,
+            'full_name': user.get_full_name() or user.username,
+            'email': user.email,
+            'avatar': chat_profile.avatar.url if chat_profile and chat_profile.avatar else None,
+            'is_online': chat_profile.is_online if chat_profile else False,
+            'last_seen': chat_profile.last_seen.strftime('%d.%m.%Y %H:%M') if chat_profile else None,
+        })
+    
+    return JsonResponse({
+        'results': results,
+        'has_more': users_page.has_next(),
+        'total': paginator.count
+    })
+
+@login_required
+def my_chat_rooms(request):
+    """Mening chat xonalarim"""
+    chat_user = ChatUser.objects.get(user=request.user)
+    rooms = ChatRoom.objects.filter(participants=chat_user).order_by('-updated_at')
+    
+    rooms_data = []
+    for room in rooms:
+        other_user = room.get_other_user(request.user)
+        if other_user:
+            last_message = room.messages.first()
+            unread_count = Message.objects.filter(
+                room=room, 
+                is_read=False
+            ).exclude(sender=chat_user).count()
+            
+            rooms_data.append({
+                'id': room.id,
+                'other_user': {
+                    'id': other_user.user.id,
+                    'username': other_user.user.username,
+                    'full_name': other_user.user.get_full_name(),
+                    'avatar': other_user.avatar.url if other_user.avatar else None,
+                    'is_online': other_user.is_online,
+                },
+                'last_message': {
+                    'text': last_message.text[:50] if last_message else '',
+                    'created_at': last_message.created_at.strftime('%H:%M') if last_message else '',
+                    'sender': last_message.sender.user.username if last_message else '',
+                } if last_message else None,
+                'unread_count': unread_count,
+                'updated_at': room.updated_at.strftime('%d.%m.%Y %H:%M'),
+            })
+    
+    return JsonResponse({'rooms': rooms_data})
+
+@login_required
+def chat_room(request, room_id):
+    """Chat xonasi sahifasi"""
+    chat_user = ChatUser.objects.get(user=request.user)
+    room = get_object_or_404(ChatRoom, id=room_id, participants=chat_user)
+    
+    other_user = room.get_other_user(request.user)
+    if not other_user:
+        return redirect('chat:home')
+    
+    # Xabarlarni o'qilgan deb belgilash
+    Message.objects.filter(room=room, receiver=chat_user, is_read=False).update(is_read=True)
+    
+    # Xabar statuslarini yangilash
+    MessageStatus.objects.filter(
+        message__room=room,
+        user=chat_user,
+        is_read=False
+    ).update(is_read=True, read_at=timezone.now())
+    
+    # Xabarlarni olish
+    messages = room.messages.select_related('sender__user').all()[:50]
+    
+    context = {
+        'room': room,
+        'other_user': other_user,
+        'messages': reversed(messages),  # Eng eski xabarlar yuqorida
+        'chat_user': chat_user,
+    }
+    return render(request, 'chat/room.html', context)
+
+@login_required
+def create_or_get_room(request, user_id):
+    """Foydalanuvchi bilan chat xonasini yaratish yoki olish"""
+    other_user = get_object_or_404(User, id=user_id)
+    
+    if other_user == request.user:
+        return HttpResponseBadRequest("O'zingiz bilan chat yarata olmaysiz")
+    
+    chat_user = ChatUser.objects.get(user=request.user)
+    other_chat_user = ChatUser.objects.get(user=other_user)
+    
+    # Bloklanganlikni tekshirish
+    if BlockedUser.objects.filter(blocker=chat_user, blocked=other_chat_user).exists():
+        return JsonResponse({'error': 'Siz bu foydalanuvchini bloklagansiz'}, status=403)
+    
+    if BlockedUser.objects.filter(blocker=other_chat_user, blocked=chat_user).exists():
+        return JsonResponse({'error': 'Bu foydalanuvchi sizni bloklagan'}, status=403)
+    
+    # Mavjud xonani qidirish
+    rooms = ChatRoom.objects.filter(
+        room_type='private',
+        participants=chat_user
+    ).filter(participants=other_chat_user)
+    
+    if rooms.exists():
+        room = rooms.first()
+    else:
+        # Yangi xona yaratish
+        room = ChatRoom.objects.create(room_type='private')
+        room.participants.add(chat_user, other_chat_user)
+    
+    return JsonResponse({
+        'room_id': room.id,
+        'redirect_url': f'/chat/room/{room.id}/'
+    })
+
+@login_required
+@require_POST
+def send_message(request):
+    """Xabar yuborish"""
+    try:
+        data = json.loads(request.body)
+        room_id = data.get('room_id')
+        text = data.get('text', '').strip()
+        receiver_id = data.get('receiver_id')
+        
+        if not text:
+            return JsonResponse({'error': 'Xabar matni bo\'sh bo\'lishi mumkin emas'}, status=400)
+        
+        chat_user = ChatUser.objects.get(user=request.user)
+        
+        if room_id:
+            room = get_object_or_404(ChatRoom, id=room_id, participants=chat_user)
+            receiver = room.get_other_user(request.user)
+        elif receiver_id:
+            receiver = get_object_or_404(ChatUser, user_id=receiver_id)
+            # Xonani topish yoki yaratish
+            rooms = ChatRoom.objects.filter(
+                room_type='private',
+                participants=chat_user
+            ).filter(participants=receiver)
+            
+            if rooms.exists():
+                room = rooms.first()
+            else:
+                room = ChatRoom.objects.create(room_type='private')
+                room.participants.add(chat_user, receiver)
+        else:
+            return JsonResponse({'error': 'Xona ID yoki qabul qiluvchi ID kerak'}, status=400)
+        
+        # Bloklanganlikni tekshirish
+        if BlockedUser.objects.filter(blocker=chat_user, blocked=receiver).exists():
+            return JsonResponse({'error': 'Siz bu foydalanuvchini bloklagansiz'}, status=403)
+        
+        if BlockedUser.objects.filter(blocker=receiver, blocked=chat_user).exists():
+            return JsonResponse({'error': 'Bu foydalanuvchi sizni bloklagan'}, status=403)
+        
+        # Xabarni saqlash
+        message = Message.objects.create(
+            room=room,
+            sender=chat_user,
+            receiver=receiver,
+            text=text
+        )
+        
+        # Xona vaqtini yangilash
+        room.updated_at = timezone.now()
+        room.save()
+        
+        # Status yaratish
+        MessageStatus.objects.create(
+            message=message,
+            user=receiver,
+            is_delivered=False,
+            is_read=False
+        )
+        
+        return JsonResponse({
+            'id': message.id,
+            'text': message.text,
+            'created_at': message.created_at.strftime('%H:%M'),
+            'sender': {
+                'id': chat_user.user.id,
+                'username': chat_user.user.username,
+            }
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'error': 'Noto\'g\'ri ma\'lumot formati'}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+@login_required
+def get_messages(request, room_id):
+    """Xonadagi xabarlarni olish"""
+    chat_user = ChatUser.objects.get(user=request.user)
+    room = get_object_or_404(ChatRoom, id=room_id, participants=chat_user)
+    
+    last_id = request.GET.get('last_id')
+    limit = int(request.GET.get('limit', 20))
+    
+    messages = room.messages.select_related('sender__user')
+    
+    if last_id:
+        messages = messages.filter(id__lt=last_id)
+    
+    messages = messages[:limit]
+    
+    messages_data = []
+    for msg in messages:
+        messages_data.append({
+            'id': msg.id,
+            'text': msg.text,
+            'created_at': msg.created_at.strftime('%H:%M'),
+            'is_mine': msg.sender.user == request.user,
+            'sender_username': msg.sender.user.username,
+            'is_read': msg.is_read,
+        })
+    
+    return JsonResponse({
+        'messages': messages_data,
+        'has_more': messages.count() == limit
+    })
+
+@login_required
+def mark_messages_read(request, room_id):
+    """Xabarlarni o'qilgan deb belgilash"""
+    chat_user = ChatUser.objects.get(user=request.user)
+    room = get_object_or_404(ChatRoom, id=room_id, participants=chat_user)
+    
+    # Xabarlarni yangilash
+    updated = Message.objects.filter(
+        room=room,
+        receiver=chat_user,
+        is_read=False
+    ).update(is_read=True)
+    
+    # Statuslarni yangilash
+    MessageStatus.objects.filter(
+        message__room=room,
+        user=chat_user,
+        is_read=False
+    ).update(is_read=True, read_at=timezone.now())
+    
+    return JsonResponse({'updated': updated})
+
+@login_required
+def user_profile(request, user_id):
+    """Foydalanuvchi profilini ko'rish"""
+    user = get_object_or_404(User, id=user_id)
+    chat_user = ChatUser.objects.get(user=request.user)
+    target_chat_user = get_object_or_404(ChatUser, user=user)
+    
+    # Bloklanganlikni tekshirish
+    is_blocked_by_me = BlockedUser.objects.filter(
+        blocker=chat_user, 
+        blocked=target_chat_user
+    ).exists()
+    
+    is_blocked_me = BlockedUser.objects.filter(
+        blocker=target_chat_user, 
+        blocked=chat_user
+    ).exists()
+    
+    # Chat xonasini topish
+    room = ChatRoom.objects.filter(
+        room_type='private',
+        participants=chat_user
+    ).filter(participants=target_chat_user).first()
+    
+    data = {
+        'id': user.id,
+        'username': user.username,
+        'full_name': user.get_full_name(),
+        'email': user.email,
+        'avatar': target_chat_user.avatar.url if target_chat_user.avatar else None,
+        'is_online': target_chat_user.is_online,
+        'last_seen': target_chat_user.last_seen.strftime('%d.%m.%Y %H:%M'),
+        'date_joined': user.date_joined.strftime('%d.%m.%Y'),
+        'is_blocked_by_me': is_blocked_by_me,
+        'is_blocked_me': is_blocked_me,
+        'room_id': room.id if room else None,
+    }
+    
+    return JsonResponse(data)
+
+@login_required
+@require_POST
+def block_user(request, user_id):
+    """Foydalanuvchini bloklash"""
+    target_user = get_object_or_404(User, id=user_id)
+    
+    if target_user == request.user:
+        return JsonResponse({'error': 'O\'zingizni bloklay olmaysiz'}, status=400)
+    
+    chat_user = ChatUser.objects.get(user=request.user)
+    target_chat_user = ChatUser.objects.get(user=target_user)
+    
+    BlockedUser.objects.get_or_create(
+        blocker=chat_user,
+        blocked=target_chat_user
+    )
+    
+    return JsonResponse({'success': True})
+
+@login_required
+@require_POST
+def unblock_user(request, user_id):
+    """Foydalanuvchini blokdan chiqarish"""
+    target_user = get_object_or_404(User, id=user_id)
+    
+    chat_user = ChatUser.objects.get(user=request.user)
+    target_chat_user = ChatUser.objects.get(user=target_user)
+    
+    BlockedUser.objects.filter(
+        blocker=chat_user,
+        blocked=target_chat_user
+    ).delete()
+    
+    return JsonResponse({'success': True})
+
+@login_required
+def user_status(request):
+    """Foydalanuvchi statusini yangilash"""
+    chat_user = ChatUser.objects.get(user=request.user)
+    chat_user.last_seen = timezone.now()
+    chat_user.save()
+    
+    return JsonResponse({
+        'is_online': chat_user.is_online,
+        'last_seen': chat_user.last_seen.strftime('%H:%M %d.%m.%Y')
+    })

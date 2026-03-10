@@ -1,0 +1,19 @@
+{% load static %}
+
+<div class="message {% if message.sender.user == request.user %}mine{% else %}other{% endif %}" id="message-{{ message.id }}">
+    <div class="message-bubble">
+        {{ message.text }}
+        <div class="message-time">
+            {{ message.created_at|date:"H:i" }}
+            {% if message.sender.user == request.user %}
+                <span class="message-status">
+                    {% if message.is_read %}
+                        <i class="fas fa-check-double" style="color: #18bc9c;"></i>
+                    {% else %}
+                        <i class="fas fa-check"></i>
+                    {% endif %}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+</div>

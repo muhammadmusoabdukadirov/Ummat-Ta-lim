@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from core.models import Fan  # MUHIM: Fan modelini core app dan import qilamiz
+from django.utils import timezone
 
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
@@ -168,3 +169,114 @@ def create_user_profile(sender, instance, created, **kwargs):
 def save_user_profile(sender, instance, **kwargs):
     if hasattr(instance, 'profile'):
         instance.profile.save()
+        
+        
+
+# chat uchun modellar
+
+
+
+class ChatUser(models.Model):
+    """Chat uchun foydalanuvchi modeli"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='chat_profile')
+    is_online = models.BooleanField(default=False)
+    last_seen = models.DateTimeField(default=timezone.now)
+    avatar = models.ImageField(upload_to='chat_avatars/', null=True, blank=True)
+    
+    class Meta:
+        verbose_name = "Chat foydalanuvchisi"
+        verbose_name_plural = "Chat foydalanuvchilari"
+    
+    def __str__(self):
+        return self.user.username
+
+class ChatRoom(models.Model):
+    """Chat xonasi (2 foydalanuvchi orasidagi)"""
+    ROOM_TYPES = (
+        ('private', 'Shaxsiy'),
+        ('group', 'Guruh'),
+    )
+    
+    name = models.CharField(max_length=255, blank=True, null=True)
+    room_type = models.CharField(max_length=10, choices=ROOM_TYPES, default='private')
+    participants = models.ManyToManyField(ChatUser, related_name='chat_rooms')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Chat xonasi"
+        verbose_name_plural = "Chat xonalari"
+    
+    def __str__(self):
+        if self.room_type == 'private':
+            participants = list(self.participants.all())
+            if len(participants) == 2:
+                return f"{participants[0].user.username} - {participants[1].user.username}"
+        return self.name or f"Xona #{self.id}"
+    
+    def get_other_user(self, current_user):
+        """Xonadagi boshqa foydalanuvchini qaytaradi"""
+        if self.room_type == 'private':
+            participants = self.participants.exclude(user=current_user)
+            if participants.exists():
+                return participants.first()
+        return None
+
+class Message(models.Model):
+    """Xabar modeli"""
+    room = models.ForeignKey(ChatRoom, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(ChatUser, on_delete=models.CASCADE, related_name='sent_messages')
+    receiver = models.ForeignKey(ChatUser, on_delete=models.CASCADE, related_name='received_messages', null=True, blank=True)
+    text = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Xabar"
+        verbose_name_plural = "Xabarlar"
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.sender.user.username}: {self.text[:50]}"
+
+class MessageAttachment(models.Model):
+    """Xabar ilovalari (rasmlar, fayllar)"""
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='attachments')
+    file = models.FileField(upload_to='chat_attachments/')
+    file_name = models.CharField(max_length=255)
+    file_size = models.IntegerField()
+    file_type = models.CharField(max_length=50)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "Fayl ilovasi"
+        verbose_name_plural = "Fayl ilovalari"
+
+class BlockedUser(models.Model):
+    """Bloklangan foydalanuvchilar"""
+    blocker = models.ForeignKey(ChatUser, on_delete=models.CASCADE, related_name='blocked_users')
+    blocked = models.ForeignKey(ChatUser, on_delete=models.CASCADE, related_name='blocked_by')
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = "Bloklangan foydalanuvchi"
+        verbose_name_plural = "Bloklangan foydalanuvchilar"
+        unique_together = ['blocker', 'blocked']
+    
+    def __str__(self):
+        return f"{self.blocker.user.username} blokladi {self.blocked.user.username}"
+
+class MessageStatus(models.Model):
+    """Xabar statusi (o'qilgan, yetkazilgan)"""
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name='statuses')
+    user = models.ForeignKey(ChatUser, on_delete=models.CASCADE)
+    is_delivered = models.BooleanField(default=False)
+    is_read = models.BooleanField(default=False)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+    
+    class Meta:
+        verbose_name = "Xabar statusi"
+        verbose_name_plural = "Xabar statuslari"
+        unique_together = ['message', 'user']
