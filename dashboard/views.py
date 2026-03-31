@@ -1,12 +1,12 @@
 # dashboard/views.py
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
 from .forms import ProfileForm, UserForm, GuruhForm, UygaVazifaForm, VazifaBajarishForm
 from django.db.models import Count, Q
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils import timezone
-from core.models import Fan  # MUHIM: core.Fan
+from core.models import Fan, FanSorov  # MUHIM: core.Fan
 from django.contrib.auth.models import User
 from django.http import JsonResponse, HttpResponseBadRequest
 from django.core.paginator import Paginator
@@ -14,6 +14,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 import json
 from .models import *
+from django.http import HttpResponse, HttpRequest
+
 
 
 @login_required
@@ -140,30 +142,30 @@ def guruh_detail(request, guruh_id):
 
 @login_required
 def guruh_qoshilish(request, guruh_id):
-    """Guruhga qo'shilish so'rovi"""
     guruh = get_object_or_404(Guruh, id=guruh_id)
-    
+
     if request.method == 'POST':
-        # Avval profilga tanlangan fanlarni qo'shamiz
-        profile = request.user.profile
+
+        profile, created = Profile.objects.get_or_create(
+            user=request.user
+        )
+
         profile.tanlangan_fanlar.add(guruh.fan)
-        
-        # Guruhga qo'shilish so'rovi
+
         azolik, created = GuruhAzosi.objects.get_or_create(
             user=request.user,
             guruh=guruh,
             defaults={'holat': 'kutilmoqda'}
         )
-        
+
         if created:
             messages.success(request, f"{guruh.nomi} guruhiga qo'shilish so'rovi yuborildi!")
         else:
             messages.info(request, "Siz allaqachon bu guruhga qo'shilgansiz yoki so'rov yuborgansiz.")
-        
-        return redirect('guruh_detail', guruh_id=guruh.id)
-    
-    return redirect('guruh_detail', guruh_id=guruh.id)
 
+        return redirect('guruh_detail', guruh_id=guruh.id)
+
+    return redirect('guruh_detail', guruh_id=guruh.id)
 # dashboard/views.py
 
 @staff_member_required
@@ -803,3 +805,87 @@ def user_status(request):
         'is_online': chat_user.is_online,
         'last_seen': chat_user.last_seen.strftime('%H:%M %d.%m.%Y')
     })
+    
+# your_app/views.py
+
+@login_required
+def fan_sorovlari(request, fan_id):
+    fan = get_object_or_404(Fan, id=fan_id)  # bitta fan
+    sorovlar = FanSorov.objects.all() if request.user.is_staff else None
+
+    if request.method == 'POST':
+        fan_id_post = request.POST.get('fan')
+        message = request.POST.get('message')
+        tolov = request.POST.get('tolov')
+        fan_post = Fan.objects.get(id=fan_id_post)
+        
+        FanSorov.objects.create(
+            user=request.user,
+            fan=fan_post,
+            message=message,
+            tolov=True if tolov == 'ha' else False
+        )
+        return redirect('fan_sorovlari', fan_id=fan.id)
+
+    return render(request, 'dashboard/fan_sorovlari.html', {
+        'fanlar': [fan],    # list qilib yuborish template loop ishlashi uchun
+        'sorovlar': sorovlar,
+        'fan': fan           # kurs o‘rniga fan
+    })
+    
+    
+@login_required
+def tolov_boshlash(request):
+    if request.method == 'POST':
+        kurs_id = request.POST.get('kurs_id')
+        # Bu yerda kurs va to'lov logikasi
+        return HttpResponse("To'lov boshlangan")  # keyinchalik to'liq ishlash
+    return redirect('home')
+
+
+# foydalanuvchilarni korish
+
+def users_list(request):
+    users = User.objects.all().order_by('-profile__total_points', '-profile__points', '-date_joined')
+    count = users.count()
+    
+    # Agar qidiruv bo'lsa
+    search = request.GET.get('search', '')
+    if search:
+        users = users.filter(
+            Q(username__icontains=search) |
+            Q(first_name__icontains=search) |
+            Q(last_name__icontains=search) |
+            Q(email__icontains=search) |
+            Q(profile__phone__icontains=search)
+        )
+        count = users.count()
+    
+    return render(request, 'dashboard/users_list.html', {
+        'users': users,
+        'count': count,
+        'search': search
+    })
+
+# o'zgartirish
+def is_admin(user):
+    return user.is_staff
+
+@user_passes_test(is_admin)
+def edit_user(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+
+    if request.method == 'POST':
+        user.username = request.POST.get('username')
+        user.email = request.POST.get('email')
+        user.save()
+        return redirect('users_list')
+
+    return render(request, 'dashboard/edit_user.html', {'user': user})
+
+# o'chirish
+@user_passes_test(is_admin)
+def delete_user(request, user_id):
+    user = get_object_or_404(User, id=user_id)
+    user.delete()
+    return redirect('users_list')

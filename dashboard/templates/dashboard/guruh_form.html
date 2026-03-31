@@ -1,311 +1,267 @@
 {% load static %}
 
-<style>
-    .form-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 2rem 0;
-        margin-top: -1.5rem;
-        color: white;
-        border-radius: 0 0 2rem 2rem;
-        margin-bottom: 2rem;
-    }
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if guruh %}Guruhni tahrirlash{% else %}Yangi guruh{% endif %}</title>
 
-    .form-card {
-        background: white;
-        border-radius: 1rem;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-        overflow: hidden;
-        max-width: 800px;
-        margin: 0 auto;
-    }
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    .form-card-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        padding: 1.5rem;
-        color: white;
-    }
+    <style>
+        /* ================= BODY & BASE ================= */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+        a { text-decoration: none; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
 
-    .form-card-body {
-        padding: 2rem;
-    }
+        /* ================= HEADER ================= */
+        .form-header {
+            background: linear-gradient(135deg, #0d3b66 0%, #1a1a1a 100%);
+            padding: 3rem 1rem;
+            text-align: center;
+            border-radius: 0 0 2rem 2rem;
+            color: #00b4d8;
+        }
+        .form-header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .form-header p { font-size: 1.1rem; color: #a0a0a0; }
 
-    .form-label {
-        font-weight: 600;
-        color: #2d3748;
-        margin-bottom: 0.5rem;
-    }
+        /* ================= FORM CARD ================= */
+        .form-card {
+            background: #0d1117;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            margin-top: -2rem;
+        }
+        .form-card-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00b4d8;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
 
-    .form-control, .form-select {
-        border: 2px solid #e2e8f0;
-        border-radius: 0.75rem;
-        padding: 0.75rem 1rem;
-        transition: all 0.3s ease;
-    }
+        /* ================= FORM ELEMENTS ================= */
+        label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #cfd8dc; }
+        input.form-control, select.form-select, textarea.form-control {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 0.75rem;
+            border: 2px solid #333;
+            background: #1a1a1a;
+            color: #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        input.form-control:focus, select.form-select:focus, textarea.form-control:focus {
+            border-color: #00b4d8;
+            box-shadow: 0 0 10px rgba(0,180,216,0.5);
+            outline: none;
+        }
 
-    .form-control:focus, .form-select:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
+        .form-control-file {
+            border: 2px dashed #333;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            color: #00b4d8;
+            transition: all 0.3s ease;
+        }
+        .form-control-file:hover {
+            background: #111;
+            border-color: #00b4d8;
+        }
 
-    .form-control-file {
-        border: 2px dashed #e2e8f0;
-        padding: 1rem;
-        border-radius: 0.75rem;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
+        /* ================= IMAGE PREVIEW ================= */
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 1rem;
+            border-radius: 1rem;
+            border: 3px solid #00b4d8;
+            display: block;
+            box-shadow: 0 5px 20px rgba(0,180,216,0.5);
+        }
 
-    .form-control-file:hover {
-        border-color: #667eea;
-        background: #f7fafc;
-    }
+        /* ================= BUTTONS ================= */
+        .btn-save {
+            background: #00b4d8;
+            color: #1a1a1a;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-save:hover {
+            background: #009ec0;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,180,216,0.5);
+        }
+        .btn-cancel {
+            background: #1a1a1a;
+            color: #00b4d8;
+            border: 2px solid #00b4d8;
+            padding: 0.8rem 2rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-cancel:hover {
+            background: #111;
+            color: #00f0ff;
+            border-color: #00f0ff;
+        }
 
-    .image-preview {
-        max-width: 200px;
-        max-height: 200px;
-        border-radius: 1rem;
-        margin-top: 1rem;
-        border: 4px solid white;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-    }
+        /* ================= ALERT ================= */
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        .alert-success { background: #004d40; color: #b2dfdb; }
+        .alert-danger { background: #660000; color: #ffb3b3; }
 
-    .btn-save {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border: none;
-        padding: 0.75rem 2rem;
-        border-radius: 2rem;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
+        /* ================= GRID ================= */
+        .row { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .col-md-6 { width: 48%; }
+        .col-md-12, .col-12 { width: 100%; }
+        .col-md-4 { width: 30%; }
+        .col-md-8 { width: 65%; }
+        @media(max-width:768px){ .col-md-6, .col-md-4, .col-md-8 { width: 100%; } }
 
-    .btn-save:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
-        color: white;
-    }
-
-    .btn-cancel {
-        background: white;
-        border: 2px solid #e2e8f0;
-        padding: 0.75rem 2rem;
-        border-radius: 2rem;
-        font-weight: 600;
-        color: #4a5568;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: inline-block;
-    }
-
-    .btn-cancel:hover {
-        background: #f7fafc;
-        border-color: #cbd5e0;
-        color: #2d3748;
-    }
-</style>
-
-<!-- Header -->
-<div class="form-header text-center">
+        /* Hiding actual file input */
+        #id_rasm { display: none; }
+    </style>
+</head>
+<body>
     <div class="container">
-        <h1 class="display-5 fw-bold mb-2">
-            {% if guruh %}
-                <i class="fas fa-edit me-3"></i>Guruhni tahrirlash
-            {% else %}
-                <i class="fas fa-plus-circle me-3"></i>Yangi guruh yaratish
-            {% endif %}
-        </h1>
-        <p class="lead mb-0">
-            {% if guruh %}
-                "{{ guruh.nomi }}" guruhi ma'lumotlarini yangilang
-            {% else %}
-                Yangi o'quv guruhi ma'lumotlarini kiriting
-            {% endif %}
-        </p>
-    </div>
-</div>
 
-<div class="container">
-    <div class="form-card">
-        <div class="form-card-header text-center">
-            <h4 class="mb-0 fw-bold">
+        <!-- HEADER -->
+        <div class="form-header">
+            <h1>{% if guruh %}Guruhni tahrirlash{% else %}Yangi guruh yaratish{% endif %}</h1>
+            <p>{% if guruh %}"{{ guruh.nomi }}" guruhi ma'lumotlarini yangilang{% else %}Yangi o'quv guruhi ma'lumotlarini kiriting{% endif %}</p>
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="form-card">
+            <div class="form-card-header">
                 <i class="fas fa-users me-2"></i>
                 {% if guruh %}Guruh ma'lumotlari{% else %}Yangi guruh{% endif %}
-            </h4>
-        </div>
-        
-        <div class="form-card-body">
-            <!-- Messages -->
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
+            </div>
 
-            <form method="post" enctype="multipart/form-data" id="guruhForm">
-                {% csrf_token %}
-                
-                <div class="row g-4">
-                    <!-- Guruh nomi -->
-                    <div class="col-md-12">
-                        <label class="form-label">
-                            <i class="fas fa-tag me-2" style="color: #667eea;"></i>Guruh nomi
-                        </label>
-                        {{ form.nomi }}
-                        {% if form.nomi.errors %}
-                            <div class="text-danger small mt-1">{{ form.nomi.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Fan -->
-                    <div class="col-md-6">
-                        <label class="form-label">
-                            <i class="fas fa-book me-2" style="color: #667eea;"></i>Fan
-                        </label>
-                        {{ form.fan }}
-                        {% if form.fan.errors %}
-                            <div class="text-danger small mt-1">{{ form.fan.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Ustoz -->
-                    <div class="col-md-6">
-                        <label class="form-label">
-                            <i class="fas fa-chalkboard-teacher me-2" style="color: #667eea;"></i>Ustoz
-                        </label>
-                        {{ form.ustoz }}
-                        {% if form.ustoz.errors %}
-                            <div class="text-danger small mt-1">{{ form.ustoz.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Daraja -->
-                    <div class="col-md-6">
-                        <label class="form-label">
-                            <i class="fas fa-level-up-alt me-2" style="color: #667eea;"></i>Daraja
-                        </label>
-                        {{ form.daraja }}
-                        {% if form.daraja.errors %}
-                            <div class="text-danger small mt-1">{{ form.daraja.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Max a'zolar -->
-                    <div class="col-md-6">
-                        <label class="form-label">
-                            <i class="fas fa-users me-2" style="color: #667eea;"></i>Maksimal a'zolar soni
-                        </label>
-                        {{ form.max_azalar }}
-                        {% if form.max_azalar.errors %}
-                            <div class="text-danger small mt-1">{{ form.max_azalar.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Tavsif -->
-                    <div class="col-12">
-                        <label class="form-label">
-                            <i class="fas fa-align-left me-2" style="color: #667eea;"></i>Tavsif
-                        </label>
-                        {{ form.tavsif }}
-                        {% if form.tavsif.errors %}
-                            <div class="text-danger small mt-1">{{ form.tavsif.errors }}</div>
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Rasm -->
-                    <div class="col-md-8">
-                        <label class="form-label">
-                            <i class="fas fa-image me-2" style="color: #667eea;"></i>Guruh rasmi
-                        </label>
-                        <div class="form-control-file" onclick="document.getElementById('id_rasm').click()">
-                            <i class="fas fa-cloud-upload-alt fa-2x mb-2" style="color: #667eea;"></i>
-                            <p class="mb-0">Rasm tanlash uchun bosing</p>
-                            <small class="text-muted">JPG, PNG, GIF (max 5MB)</small>
+            <div class="form-card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" id="guruhForm">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label>Guruh nomi</label>
+                            {{ form.nomi }}
                         </div>
-                        {{ form.rasm }}
-                        {% if form.rasm.errors %}
-                            <div class="text-danger small mt-1">{{ form.rasm.errors }}</div>
-                        {% endif %}
-                        
-                        <!-- Rasm preview -->
-                        {% if guruh and guruh.rasm %}
-                            <img src="{{ guruh.rasm.url }}" class="image-preview" id="imagePreview">
-                        {% else %}
-                            <img src="" class="image-preview" id="imagePreview" style="display: none;">
-                        {% endif %}
-                    </div>
-                    
-                    <!-- Aktiv -->
-                    <div class="col-md-4">
-                        <div class="form-check mt-4">
-                            {{ form.aktiv }}
-                            <label class="form-check-label" for="id_aktiv">
-                                <i class="fas fa-check-circle me-1" style="color: #28a745;"></i>
-                                Guruh aktiv
-                            </label>
+
+                        <div class="col-md-6">
+                            <label>Fan</label>
+                            {{ form.fan }}
                         </div>
-                        <small class="text-muted">Aktiv bo'lmasa, guruh ko'rinmaydi</small>
+
+                        <div class="col-md-6">
+                            <label>Ustoz</label>
+                            {{ form.ustoz }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Daraja</label>
+                            {{ form.daraja }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label>Maksimal a'zolar soni</label>
+                            {{ form.max_azalar }}
+                        </div>
+
+                        <div class="col-12">
+                            <label>Tavsif</label>
+                            {{ form.tavsif }}
+                        </div>
+
+                        <div class="col-md-8">
+                            <label>Guruh rasmi</label>
+                            <div class="form-control-file" onclick="document.getElementById('id_rasm').click()">
+                                <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                                <p>Rasm tanlash uchun bosing</p>
+                            </div>
+                            {{ form.rasm }}
+                            {% if guruh and guruh.rasm %}
+                                <img src="{{ guruh.rasm.url }}" class="image-preview" id="imagePreview">
+                            {% else %}
+                                <img src="" class="image-preview" id="imagePreview" style="display:none;">
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                {{ form.aktiv }}
+                                <label>Guruh aktiv</label>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                
-                <!-- Buttons -->
-                <div class="d-flex gap-3 justify-content-center mt-5">
-                    <a href="{% url 'guruhlar_list' %}" class="btn-cancel">
-                        <i class="fas fa-times me-2"></i>Bekor qilish
-                    </a>
-                    <button type="submit" class="btn-save" id="saveBtn">
-                        <i class="fas fa-save me-2"></i>
-                        {% if guruh %}Saqlash{% else %}Yaratish{% endif %}
-                    </button>
-                </div>
-            </form>
+
+                    <div class="d-flex gap-3 justify-content-center mt-5">
+                        <a href="{% url 'guruhlar_list' %}" class="btn-cancel">Bekor qilish</a>
+                        <button type="submit" class="btn-save" id="saveBtn">{% if guruh %}Saqlash{% else %}Yaratish{% endif %}</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
-</div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Rasm preview
-        const rasmInput = document.getElementById('id_rasm');
-        const imagePreview = document.getElementById('imagePreview');
-        
-        if (rasmInput) {
-            rasmInput.addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if (file) {
-                    // Check file size
-                    if (file.size > 5 * 1024 * 1024) {
-                        alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!');
-                        this.value = '';
-                        return;
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const rasmInput = document.getElementById('id_rasm');
+            const imagePreview = document.getElementById('imagePreview');
+
+            if(rasmInput){
+                rasmInput.addEventListener('change', function(e){
+                    const file = e.target.files[0];
+                    if(file){
+                        if(file.size > 5*1024*1024){
+                            alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!');
+                            this.value = '';
+                            return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = function(e){
+                            imagePreview.src = e.target.result;
+                            imagePreview.style.display = 'block';
+                        }
+                        reader.readAsDataURL(file);
                     }
-                    
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        imagePreview.src = e.target.result;
-                        imagePreview.style.display = 'block';
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-        }
-        
-        // Form validation
-        const form = document.getElementById('guruhForm');
-        const saveBtn = document.getElementById('saveBtn');
-        
-        form.addEventListener('submit', function() {
-            saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Saqlanmoqda...';
-            saveBtn.disabled = true;
-        });
-    });
-</script>
+                });
+            }
 
-<style>
-    #id_rasm {
-        display: none;
-    }
-</style>
+            const form = document.getElementById('guruhForm');
+            const saveBtn = document.getElementById('saveBtn');
+            form.addEventListener('submit', function(){
+                saveBtn.innerHTML = 'Saqlanmoqda...';
+                saveBtn.disabled = true;
+            });
+        });
+    </script>
+</body>
+</html>

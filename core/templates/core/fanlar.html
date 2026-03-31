@@ -3,16 +3,36 @@
 
 {% block content %}
 <div class="container py-5">
+
+    <!-- FOYDALANUVCHILAR TUGMASI - ADMIN PANELIDAGI TUGMAGA O'XSHAB -->
+    <div class="user-button-wrapper mb-5">
+        <a href="{% url 'users_list' %}" class="user-gold-btn">
+            <span class="user-gold-btn-inner">
+
+                <span class="user-icon">
+                    <i class="fas fa-users"></i>
+                </span>
+
+                <span class="user-text">
+                    <span class="user-title">{{ count }} foydalanuvchi</span>
+                    <span class="user-subtitle">Barcha foydalanuvchilarni ko‘rish</span>
+                </span>
+
+                <span class="user-arrow">
+                    <i class="fas fa-arrow-right"></i>
+                </span>
+
+            </span>
+        </a>
+    </div>
+
+    <!-- FANLAR BO'LIMI -->
     <div class="text-center mb-5">
         <h1 class="display-4 fw-bold text-gradient-primary">
             <i class="fas fa-book-open me-2"></i>O'quv Fanlari
         </h1>
         <p class="lead text-muted">O'zingizga kerakli fanni tanlang</p>
     </div>
-
-    <!--<div class="mobile-bottom-menu mobile-only">
-        <a href="{% url 'home' %}" class="btn btn-primary">Bosh sahifaga</a>
-    </div>-->
 
     <div class="row g-4">
         {% for fan in fanlar %}
@@ -27,7 +47,6 @@
                     <a href="{% url 'ustozlar' fan.id %}" class="btn btn-primary btn-rounded stretched-link">
                         <i class="fas fa-arrow-right me-1"></i> Ustozlarni ko'rish
                     </a>
-
                 </div>
             </div>
         </div>
@@ -42,50 +61,190 @@
 </div>
 
 <style>
-    .subject-card {
-        transition: all 0.3s ease;
-        border: none;
-        border-radius: 10px;
+/* ========== FOYDALANUVCHILAR TUGMASI - ADMIN PANELIDAGI TUGMAGA O'XSHAB ========== */
+.user-button-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-right: 20px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 100;
+}
+
+.user-gold-btn {
+    display: inline-block;
+    padding: 2px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ffd700, #ffb700, #fff3a0);
+    text-decoration: none;
+    transition: .4s;
+    min-width: 320px;
+}
+
+.user-gold-btn-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: #111;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+
+.user-gold-btn-inner::before {
+    content: "";
+    position: absolute;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .4), transparent);
+    transform: rotate(25deg);
+    left: -150%;
+    transition: .6s;
+}
+
+.user-gold-btn:hover .user-gold-btn-inner::before {
+    left: 100%;
+}
+
+.user-gold-btn:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 12px 35px rgba(255, 200, 0, 0.35);
+}
+
+.user-icon {
+    font-size: 24px;
+    color: #ffd700;
+    background: rgba(255, 215, 0, 0.1);
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+}
+
+.user-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.2;
+    flex: 1;
+}
+
+.user-title {
+    font-weight: 700;
+    font-size: 18px;
+    color: #ffd700;
+}
+
+.user-subtitle {
+    font-size: 13px;
+    color: #ccc;
+}
+
+.user-arrow {
+    font-size: 20px;
+    color: #ffd700;
+    transition: .3s;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 215, 0, 0.1);
+    border-radius: 50%;
+}
+
+.user-gold-btn:hover .user-arrow {
+    transform: translateX(6px);
+    background: rgba(255, 215, 0, 0.2);
+}
+
+/* ========== FANLAR KARTASI ========== */
+.subject-card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 10px;
+}
+
+.subject-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.subject-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(78, 115, 223, 0.1);
+    border-radius: 50%;
+}
+
+.text-gradient-primary {
+    background: linear-gradient(45deg, #4facfe, #00f2fe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-rounded {
+    border-radius: 50px;
+    padding: 0.5rem 1.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .user-button-wrapper {
+        margin-right: 10px;
+        justify-content: center;
     }
     
-    .subject-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.1) !important;
+    .user-gold-btn {
+        min-width: 280px;
+    }
+    
+    .user-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+    
+    .user-title {
+        font-size: 16px;
+    }
+    
+    .user-subtitle {
+        font-size: 12px;
     }
     
     .subject-icon {
-        width: 80px;
-        height: 80px;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: rgba(78, 115, 223, 0.1);
-        border-radius: 50%;
+        width: 60px;
+        height: 60px;
     }
-    
-    .text-gradient-primary {
-        background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-    }
-    
-    @media (max-width: 768px) {
-        .subject-icon {
-            width: 60px;
-            height: 60px;
-        }
-    }
+}
 </style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Add animation to cards
+    // Fanlar kartalariga animation
     const cards = document.querySelectorAll('.subject-card');
     cards.forEach((card, index) => {
         card.style.animationDelay = `${index * 0.1}s`;
         card.classList.add('animate__animated', 'animate__fadeInUp');
+    });
+
+    // Mouse move effekti (admin panelidagi kabi)
+    document.querySelectorAll(".user-gold-btn").forEach(btn => {
+        btn.addEventListener("mousemove", e => {
+            const rect = btn.getBoundingClientRect()
+            btn.style.setProperty("--x", (e.clientX - rect.left) + "px")
+            btn.style.setProperty("--y", (e.clientY - rect.top) + "px")
+        })
     });
 });
 </script>

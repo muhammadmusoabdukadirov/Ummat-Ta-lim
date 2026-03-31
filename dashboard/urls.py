@@ -6,7 +6,6 @@ urlpatterns = [
     path("malumot/", views.malumot, name="malumot"),
     path('profile/', views.profile_view, name='profile'),
     path('profile/edit/', views.profile_edit, name='profile_edit'),
-    path('profile/fanlar/', views.tanlangan_fanlar, name='tanlangan_fanlar'),
     
     # Guruhlar
     path('guruhlar/', views.guruhlar_list, name='guruhlar_list'),
@@ -46,4 +45,13 @@ urlpatterns = [
     # Bloklash
     path('block/<int:user_id>/', views.block_user, name='block_user'),
     path('unblock/<int:user_id>/', views.unblock_user, name='unblock_user'),
+    
+    path('fan-sorovlari/', views.fan_sorovlari, name='fan_sorov_yuborish'),
+    path('fan-sorovlari/<int:fan_id>/', views.fan_sorovlari, name='fan_sorovlari'),
+    
+    path('tolov-boshlash/', views.tolov_boshlash, name='tolov_boshlash'),
+    # foydalanuvchilarni korish
+    path('users/', views.users_list, name='users_list'),
+    path('users/edit/<int:user_id>/', views.edit_user, name='edit_user'),
+    path('users/delete/<int:user_id>/', views.delete_user, name='delete_user'),
 ]

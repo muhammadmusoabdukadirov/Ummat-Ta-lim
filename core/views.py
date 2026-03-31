@@ -10,7 +10,7 @@ from django.contrib.auth import logout, login, authenticate
 from django import template
 from .forms import RegisterForm, LoginForm
 from django.contrib.admin.views.decorators import staff_member_required
-
+from core.models import Fan, FanSorov
 
 
 register = template.Library()

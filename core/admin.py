@@ -1,6 +1,12 @@
 # core/admin.py
 from django.contrib import admin
-from .models import Fan, Ustoz, Aloqa
+from .models import Fan, Ustoz, Aloqa, FanSorov
+
+@admin.register(FanSorov)
+class FanSorovAdmin(admin.ModelAdmin):
+    list_display = ('user', 'fan', 'tolov', 'status', 'yaratilgan')  # <--- shu yerda 'yaratilgan'
+    list_filter = ('status', 'fan', 'tolov')
+    search_fields = ('user__username', 'fan__nomi', 'message')
 
 @admin.register(Fan)
 class FanAdmin(admin.ModelAdmin):
@@ -18,3 +24,4 @@ class AloqaAdmin(admin.ModelAdmin):
     list_display = ['ism', 'ustoz', 'telefon', 'sana']
     list_filter = ['sana']
     search_fields = ['ism', 'telefon']
+    

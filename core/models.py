@@ -10,6 +10,18 @@ class Fan(models.Model):
     class Meta:
         verbose_name = 'Fan'
         verbose_name_plural = 'Fanlar'
+        
+class FanSorov(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='core_fansorovlari')
+    fan = models.ForeignKey(Fan, on_delete=models.CASCADE, related_name='core_fansorovlari')
+    message = models.TextField()
+    tolov = models.BooleanField(default=False)
+    status = models.CharField(max_length=50, blank=True, null=True)
+    yaratilgan = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.fan.nomi}"
+    
 
 class Ustoz(models.Model):
     ism = models.CharField(max_length=100)
@@ -46,6 +58,6 @@ class Aloqa(models.Model):
         verbose_name = "Aloqa"
         verbose_name_plural = "Aloqalar"
         ordering = ['-sana']
-        
-        
-        
+
+
+# Agar FanSorov yo'q bo'lsa, qo'sh:

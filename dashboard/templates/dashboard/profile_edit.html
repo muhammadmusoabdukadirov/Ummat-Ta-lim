@@ -1,349 +1,140 @@
 {% extends 'core/base.html' %}
-{% load static %}
-
-{% block title %}Profilni tahrirlash{% endblock %}
-
-{% block extra_css %}
-<style>
-    /* Header */
-    .edit-header {
-        background: #343a40;
-        padding: 2rem 0;
-        margin-top: -1.5rem;
-        color: white;
-        text-align: center;
-        margin-bottom: 2rem;
-        border-radius: 0 0 20px 20px;
-    }
-
-    /* Avatar */
-    .avatar-container {
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-
-    .avatar-preview {
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid #007bff;
-        margin-bottom: 1rem;
-        transition: transform 0.3s ease;
-    }
-
-    .avatar-preview:hover {
-        transform: scale(1.05);
-    }
-
-    .avatar-placeholder {
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        background: #6c757d;
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 3rem;
-        font-weight: bold;
-        margin: 0 auto 1rem;
-        border: 3px solid #007bff;
-    }
-
-    /* Form Card */
-    .form-card {
-        background: white;
-        border-radius: 15px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        padding: 2rem;
-        margin-bottom: 2rem;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-    }
-
-    .form-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
-    }
-
-    /* Form Groups */
-    .form-group {
-        margin-bottom: 1.5rem;
-    }
-
-    .form-label {
-        font-weight: 600;
-        color: #495057;
-        margin-bottom: 0.5rem;
-    }
-
-    .form-control {
-        border: 1px solid #ced4da;
-        border-radius: 50px;
-        padding: 0.5rem 1rem;
-        width: 100%;
-        transition: all 0.3s ease;
-    }
-
-    .form-control:focus {
-        border-color: #007bff;
-        outline: none;
-        box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
-    }
-
-    textarea.form-control {
-        border-radius: 15px;
-    }
-
-    /* Buttons */
-    .btn {
-        padding: 0.5rem 1.5rem;
-        font-size: 1rem;
-        cursor: pointer;
-        border: none;
-        transition: all 0.2s ease;
-        border-radius: 50px;
-    }
-
-    .btn-primary {
-        background: #007bff;
-        color: white;
-    }
-
-    .btn-primary:hover {
-        background: #0069d9;
-        transform: translateY(-2px);
-    }
-
-    .btn-secondary {
-        background: #6c757d;
-        color: white;
-    }
-
-    .btn-secondary:hover {
-        background: #5a6268;
-        transform: translateY(-2px);
-    }
-
-    .btn-danger {
-        background: #dc3545;
-        color: white;
-    }
-
-    .btn-danger:hover {
-        background: #c82333;
-        transform: translateY(-2px);
-    }
-
-    /* Alerts */
-    .alert {
-        padding: 0.75rem 1.25rem;
-        border-radius: 15px;
-        margin-bottom: 1rem;
-    }
-
-    /* Character Counter */
-    .char-counter {
-        font-size: 0.875rem;
-        color: #6c757d;
-        margin-top: 0.25rem;
-    }
-
-    /* Divider */
-    hr {
-        margin: 2rem 0;
-        border: 0;
-        border-top: 1px solid #dee2e6;
-        border-radius: 50px;
-    }
-
-    /* Info Box */
-    .info-box {
-        background: #f8f9fa;
-        border-left: 4px solid #007bff;
-        padding: 1rem;
-        margin-top: 2rem;
-        border-radius: 15px;
-    }
-</style>
-{% endblock %}
+{% block title %}Foydalanuvchilar{% endblock %}
 
 {% block content %}
-<!-- Header -->
-<div class="edit-header">
-    <div class="container">
-        <h2><i class="fas fa-user-edit me-2"></i>Profilni tahrirlash</h2>
-        <p class="mb-0">Shaxsiy ma'lumotlaringizni yangilang</p>
+<div class="container py-5">
+
+    <!-- Sahifa sarlavhasi -->
+    <div class="text-center mb-4">
+        <h1 class="display-5 fw-bold text-light">
+            👥 Foydalanuvchilar: {{ count }}
+        </h1>
+        <p class="text-secondary">Platformadagi barcha foydalanuvchilar ro‘yxati</p>
     </div>
-</div>
 
-<div class="container">
-    <div class="row">
-        <div class="col-md-8 mx-auto">
-            <!-- Messages -->
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-
-            <!-- Form Card -->
-            <div class="form-card">
-                <form method="post" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    
-                    <!-- Avatar -->
-                    <div class="avatar-container">
-                        {% if profile.avatar %}
-                            <img src="{{ profile.avatar.url }}" class="avatar-preview" id="avatarPreview">
-                        {% else %}
-                            <div class="avatar-placeholder" id="avatarPreview">
-                                {{ user.username|first|upper }}
-                            </div>
-                        {% endif %}
-                        
-                        <div>
-                            <label for="avatarInput" class="btn btn-secondary btn-sm rounded-pill">
-                                <i class="fas fa-camera me-1"></i>Rasm tanlash
-                            </label>
-                            <input type="file" name="avatar" id="avatarInput" accept="image/*" style="display: none;">
-                            <small class="d-block text-muted mt-2">JPG, PNG. Max 5MB</small>
-                        </div>
-                    </div>
-
-                    <hr>
-
-                    <!-- Personal Info -->
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Ism</label>
-                                <input type="text" class="form-control" name="first_name" value="{{ user.first_name|default:'' }}">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Familiya</label>
-                                <input type="text" class="form-control" name="last_name" value="{{ user.last_name|default:'' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Email</label>
-                                <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Telefon</label>
-                                <input type="text" class="form-control" name="phone" value="{{ profile.phone|default:'' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Tug'ilgan sana</label>
-                                <input type="date" class="form-control" name="birth_date" value="{{ profile.birth_date|date:'Y-m-d'|default:'' }}">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Manzil</label>
-                                <input type="text" class="form-control" name="address" value="{{ profile.address|default:'' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Telegram</label>
-                                <input type="url" class="form-control" name="telegram" value="{{ profile.telegram|default:'' }}">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Website</label>
-                                <input type="url" class="form-control" name="website" value="{{ profile.website|default:'' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Bio</label>
-                        <textarea class="form-control" name="bio" rows="4" maxlength="500">{{ profile.bio|default:'' }}</textarea>
-                        <span class="char-counter" id="bioCounter">500 ta belgi qoldi</span>
-                    </div>
-
-                    <hr>
-
-                    <!-- Buttons -->
-                    <div class="d-flex justify-content-between">
-                        <a href="{% url 'profile' %}" class="btn btn-secondary rounded-pill">
-                            <i class="fas fa-arrow-left me-1"></i>Ortga
+    <!-- Foydalanuvchilar jadvali -->
+    <div class="table-responsive shadow rounded bg-dark p-3">
+        <table class="table table-hover align-middle user-table mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col">Profil</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Email</th>
+                    <th scope="col" class="text-center">Amallar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr class="table-row">
+                    <!-- Profil rasmi -->
+                    <td>
+                        <img src="{{ user.profile.image.url if user.profile.image else '/static/img/default_image.png' }}" 
+                             alt="Profil Rasim" class="profile-img">
+                    </td>
+                    <td class="text-light">{{ user.username }}</td>
+                    <td class="text-light">{{ user.email }}</td>
+                    <td class="text-center">
+                        {% if request.user.is_staff %}
+                        <a href="{% url 'edit_user' user.id %}" class="btn btn-sm btn-outline-primary me-2">
+                            <i class="fas fa-edit me-1"></i> Edit
                         </a>
-                        <button type="submit" class="btn btn-primary rounded-pill" id="saveBtn">
-                            <i class="fas fa-save me-1"></i>Saqlash
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Info Box -->
-            <div class="info-box">
-                <h5><i class="fas fa-shield-alt me-2"></i>Xavfsizlik</h5>
-                <p class="mb-0 small">Shaxsiy ma'lumotlaringiz maxfiy saqlanadi.</p>
-            </div>
-        </div>
+                        <a href="{% url 'delete_user' user.id %}" 
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Haqiqatan ham foydalanuvchini o‘chirmoqchimisiz?');">
+                            <i class="fas fa-trash me-1"></i> Delete
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-secondary py-4">
+                        Hech qanday foydalanuvchi topilmadi
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
+
+<style>
+/* Qora fon va qora aralash stil */
+body {
+    background: #121212;
+}
+
+.user-table th, .user-table td {
+    vertical-align: middle;
+    border: none;
+}
+
+/* Profil rasmi */
+.profile-img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #444;
+}
+
+/* Hover effektlar */
+.table-hover tbody tr:hover {
+    background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1));
+    transform: scale(1.02);
+    transition: all 0.2s ease;
+}
+
+/* Tugmalar */
+.btn-outline-primary {
+    border-color: #0d6efd;
+    color: #0d6efd;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+    background: #0d6efd;
+    color: #fff;
+}
+
+.btn-outline-danger {
+    border-color: #dc3545;
+    color: #dc3545;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-danger:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+/* Matn ranglari */
+.text-light {
+    color: #f1f1f1 !important;
+}
+
+.text-secondary {
+    color: #bbb !important;
+}
+
+/* Jadval responsiv */
+@media (max-width: 768px) {
+    .user-table th, .user-table td {
+        font-size: 14px;
+    }
+    .btn-sm {
+        font-size: 12px;
+        padding: 0.25rem 0.5rem;
+    }
+}
+</style>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const avatarInput = document.getElementById('avatarInput');
-    const avatarPreview = document.getElementById('avatarPreview');
-
-    avatarInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (!file.type.startsWith('image/')) { alert('Faqat rasm fayllari qabul qilinadi!'); return; }
-        if (file.size > 5*1024*1024) { alert('Rasm hajmi 5MB dan kichik bo\'lishi kerak!'); return; }
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            if (avatarPreview.tagName === 'IMG') {
-                avatarPreview.src = e.target.result;
-            } else {
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.className = 'avatar-preview';
-                img.id = 'avatarPreview';
-                avatarPreview.parentNode.replaceChild(img, avatarPreview);
-            }
-        };
-        reader.readAsDataURL(file);
-    });
-
-    const bio = document.querySelector('textarea[name="bio"]');
-    const counter = document.getElementById('bioCounter');
-    bio.addEventListener('input', function() {
-        const remaining = 500 - this.value.length;
-        counter.textContent = remaining + ' ta belgi qoldi';
-        counter.style.color = remaining < 50 ? '#dc3545' : '#6c757d';
-    });
-
-    const form = document.querySelector('form');
-    const saveBtn = document.getElementById('saveBtn');
-    form.addEventListener('submit', function() {
-        saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saqlanmoqda...';
-        saveBtn.disabled = true;
+    const rows = document.querySelectorAll('.user-table tbody tr');
+    rows.forEach((row, index) => {
+        row.style.animationDelay = `${index * 0.05}s`;
+        row.classList.add('animate__animated', 'animate__fadeInUp');
     });
 });
 </script>

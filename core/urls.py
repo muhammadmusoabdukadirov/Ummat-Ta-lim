@@ -4,8 +4,8 @@ from . import views
 
 urlpatterns = [
     # Asosiy sahifalar
-    path('', views.home, name='home'),
-    path('fanlar/', views.fanlar_list, name='all_fans'),
+    path('dashboard/', views.home, name='dashboard_home'),
+    path('', views.fanlar_list, name='all_fans'),
     path('fan/<int:fan_id>/', views.ustozlar, name='ustozlar'),
     
     # Admin dashboard

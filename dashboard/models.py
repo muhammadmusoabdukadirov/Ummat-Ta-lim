@@ -16,6 +16,11 @@ class Profile(models.Model):
     website = models.URLField(blank=True, default='')
     birth_date = models.DateField(null=True, blank=True)
 
+    points = models.IntegerField(default=0, verbose_name="Ballar")
+    total_points = models.IntegerField(default=0, verbose_name="Umumiy ballar")
+    level = models.IntegerField(default=1, verbose_name="Daraja")
+    nickname = models.CharField(max_length=100, blank=True, null=True, verbose_name="Taxallus")
+    
     # Foydalanuvchi tanlagan fanlar - MUHIM: Fan modeli core app dan
     tanlangan_fanlar = models.ManyToManyField(
         'core.Fan',  # String formatida yozish ham mumkin
@@ -280,3 +285,13 @@ class MessageStatus(models.Model):
         verbose_name = "Xabar statusi"
         verbose_name_plural = "Xabar statuslari"
         unique_together = ['message', 'user']
+        
+class FanSorov(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    fan = models.ForeignKey(Fan, on_delete=models.CASCADE)
+    message = models.TextField()
+    tolov = models.BooleanField(default=False)
+    status = models.CharField(max_length=50, blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.fan.nomi}"

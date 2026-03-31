@@ -1,0 +1,186 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fan So'rovlari</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<style>
+body {
+    background: #f7fafc;
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0; padding: 0;
+}
+
+/* Container */
+.container { padding: 2rem 1rem; max-width: 900px; margin: auto; }
+
+/* Header */
+h2 { text-align: center; margin-bottom: 2rem; color: #2c3e50; }
+
+/* Card */
+.card-custom {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+.card-custom:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(102,126,234,0.15);
+}
+
+/* Form */
+.form-control, .form-select {
+    border-radius: 0.5rem;
+}
+
+/* Buttons */
+.btn-send {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white; border: none; padding: 0.5rem 1.5rem;
+    border-radius: 2rem; transition: all 0.3s ease;
+}
+.btn-send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(102,126,234,0.4);
+    color: white;
+}
+.btn-sorov {
+    background: linear-gradient(135deg,#ff7e5f 0%,#feb47b 100%);
+    color:white; border:none; padding:0.4rem 1rem;
+    border-radius:1.5rem; font-size:0.85rem;
+}
+.btn-sorov:hover {
+    transform:translateY(-2px);
+    box-shadow:0 8px 15px rgba(255,126,95,0.4);
+    color:white;
+}
+
+/* Fade animation */
+.fade-in { opacity:0; transform:translateY(20px); transition: opacity 0.5s, transform 0.5s; }
+.fade-in.show { opacity:1; transform:translateY(0); }
+
+</style>
+<style>
+/* So'rov yuborish tugmasi – jigarrang */
+.btn-send {
+    background-color: #8b4513; /* jigarrang */
+    color: white;
+    border: none;
+    padding: 0.5rem 1.5rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-send:hover {
+    background-color: #a0522d; /* biroz yorqinroq jigarrang */
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+    color: white;
+}
+
+/* Orqaga tugma ham button qilib */
+.btn-back {
+    background-color: #6c757d; /* kulrang button */
+    color: white;
+    border: none;
+    padding: 0.45rem 1.2rem;
+    border-radius: 2rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-back:hover {
+    background-color: #5a6268; /* hover kulrang */
+    transform: translateX(-2px);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2><i class="fas fa-book-reader me-2 text-primary"></i>Fan So'rovlari</h2>
+
+    <!-- Sorov yuborish form -->
+    <div class="card-custom fade-in">
+        <form method="POST" action="{% url 'fan_sorov_yuborish' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="fan" class="form-label">Fan tanlang</label>
+                <select name="fan" id="fan" class="form-select" required>
+                    <option value="">-- Fanni tanlang --</option>
+                    {% for fan in fanlar %}
+                        <option value="{{ fan.id }}">{{ fan.nomi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="message" class="form-label">Xabar (so'rov)</label>
+                <textarea name="message" id="message" class="form-control" rows="4" placeholder="Assalomu Alaykum, Menga shu fan kerak…"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="tolov" class="form-label">To‘lov qilganmisiz?</label>
+                <select name="tolov" id="tolov" class="form-select" required>
+                    <option value="">-- Tanlang --</option>
+                    <option value="ha">Ha</option>
+                    <option value="yoq">Yo‘q</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-send"><i class="fas fa-paper-plane me-1"></i>So'rov yuborish</button>
+            <a href="{% url 'guruhlar_list' %}" class="btn-back mb-3"><i class="fas fa-arrow-left me-1"></i><- Orqaga</a>
+        </form>
+    </div>
+
+    <!-- Admin uchun sorovlar -->
+    {% if request.user.is_staff %}
+    <h4 class="mt-5 mb-3">So'rovlar</h4>
+    <div class="row">
+        {% for sorov in sorovlar %}
+        <div class="col-md-6">
+            <div class="card-custom fade-in">
+                <p><strong>Foydalanuvchi:</strong> {{ sorov.user.get_full_name|default:sorov.user.username }}</p>
+                <p><strong>Fan:</strong> {{ sorov.fan.nomi }}</p>
+                <p><strong>Xabar:</strong> {{ sorov.message }}</p>
+                <p><strong>To‘lov:</strong> {{ sorov.tolov|yesno:"Ha,Yo‘q" }}</p>
+                <p><strong>Status:</strong> {{ sorov.status|default:"Tekshirilmagan" }}</p>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'sorov_qabul' sorov.id %}" class="btn btn-success btn-sm"><i class="fas fa-check me-1"></i>Qabul qilish</a>
+                    <a href="{% url 'sorov_rad' sorov.id %}" class="btn btn-danger btn-sm"><i class="fas fa-times me-1"></i>Rad etish</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted">Hozircha so'rovlar mavjud emas</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.fade-in');
+    cards.forEach((card,i)=> { setTimeout(()=>{ card.classList.add('show'); }, i*100); });
+});
+</script>
+
+</body>
+</html>
